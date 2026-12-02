@@ -107,7 +107,10 @@ fleet-size limit of the swarm, not a radio effect.
 
 ### Gazebo SITL
 
-The Gazebo + ArduPilot run of seed 23 with both radios is `validate gazebo`. On Dec 2 it was
-not finished: the 14-UAV GC1 Gazebo run overheats the team laptop, and the cloud build of this
-image was still compiling. Level 4 (2 UAVs, 3 PoIs) in Gazebo with the ns-3 radio passed earlier,
+The Docker image builds, and its preflight passes for GC1 (14 UAVs, every ROS package, the forest
+world). `validate gazebo` started seed 23 with the internal radio, and all 14 companions, the radio
+and the referee came up. On the 4-core cloud machine, though, 14 ArduPilot SITLs plus Gazebo ran at
+about 0.005x real time (8.5 s of mission in 30 min), so a 45-min mission would take days, and the run
+was stopped. The 14-UAV run also overheats the team laptop. Run `validate gazebo` on a machine with
+many cores and 16 GB+ RAM. Level 4 (2 UAVs, 3 PoIs) in Gazebo with the ns-3 radio passed earlier,
 with all 3 reports at the GCS within 0.08 s (see `ns3/README.md`).
