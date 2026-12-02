@@ -27,6 +27,16 @@ case "${1:-preflight}" in
     # Xvfb provides an X display for camera rendering even on a server.
     exec xvfb-run -a -s "-screen 0 1280x720x24" bash ros2/run_level.sh "$@" --no-pov
     ;;
+  validate)
+    # GC1 seed-23 communication validation: internal radio vs ns-3 (see validation/README.md)
+    shift
+    exec bash validation/run_seed23.sh "$@"
+    ;;
+  ns3-stack)
+    # the packet-level ns-3 simulation on its own, e.g. ns3-stack --plan=assign --nUav=14 --outDir=/home/uavx/uavx_runs/ns3
+    shift
+    exec /opt/ns-3.44/build/scratch/uavx-stack/ns3.44-uavx-stack-optimized "$@"
+    ;;
   *)
     exec "$@"
     ;;

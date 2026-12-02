@@ -1,0 +1,648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UAV-X Swarm Playback</title>
+<style>
+  :root {
+    --bg: #070d1a; --panel: rgba(13, 22, 41, 0.88); --line: #1d2a45; --text: #e6edf7; --muted: #8796b0;
+    --relay: #4da3ff; --surv: #ffa53d; --gcs: #39d98a; --dead: #ff4d5e; --route: #38e8ff; --report: #ffd84d;
+    --ack: #39d98a; --tasks: #b07cff; --poi: #ffd84d; --link: #6f8fd0;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif; overflow: hidden; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .hud { position: absolute; pointer-events: none; }
+  #title { top: 16px; left: 22px; }
+  #title h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: .2px; }
+  #title .sub { color: var(--muted); font-size: 13px; margin-top: 3px; }
+  #clock { top: 14px; right: 22px; text-align: right; }
+  #clock .t { font-size: 32px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  #clock .s { color: var(--muted); font-size: 13px; }
+  #side { top: 80px; right: 22px; width: 310px; background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 10px 14px; font-size: 13px; }
+  #side h3 { margin: 10px 0 5px; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; }
+  #side h3:first-child { margin-top: 0; }
+  .amode { display: none; } .assignmode .amode { display: block; }
+  .big { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+  td { padding: 1px 0; } td.r { text-align: right; }
+  .ok { color: var(--gcs); } .late { color: var(--dead); } .wait { color: var(--muted); } .live { color: var(--poi); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  #legend { font-size: 12.5px; line-height: 1.65; }
+  .sw { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 7px; vertical-align: -1px; }
+  .ln { display: inline-block; width: 18px; height: 3px; margin-right: 7px; vertical-align: 3px; border-radius: 2px; }
+  #banner { left: calc(50% - 165px); top: 66px; transform: translateX(-50%); background: var(--panel); border: 1px solid var(--line);
+    border-radius: 10px; padding: 9px 18px; font-size: 16px; font-weight: 600; opacity: 0; transition: opacity .35s;
+    max-width: 640px; text-align: center; }
+  #banner .b2 { font-size: 13px; color: var(--muted); font-weight: 400; margin-top: 3px; }
+  #caption { left: 22px; right: 352px; bottom: 62px; display: flex; justify-content: center; }
+  .withcharts #caption { bottom: 242px; }
+  .withcharts #caption div { font-size: 14px; padding: 7px 14px; }
+  #charts { left: 22px; right: 352px; bottom: 52px; height: 184px; display: none; gap: 10px; }
+  .withcharts #charts { display: flex; }
+  .hideui.withcharts #charts { bottom: 10px; }
+  .hideui.withcharts #caption { bottom: 200px; }
+  .chart { flex: 1; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px 4px; display: flex; flex-direction: column; }
+  .chart .ct { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .chart .ct b { color: var(--text); }
+  .chart canvas { position: static; flex: 1; width: 100%; height: auto; min-height: 0; }
+  #badge { display: inline-block; margin-top: 6px; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 600;
+    background: rgba(56,232,255,0.12); border: 1px solid rgba(56,232,255,0.45); color: var(--route); }
+  #badge.hop { background: rgba(255,165,61,0.12); border-color: rgba(255,165,61,0.5); color: var(--surv); }
+  #caption div { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--route);
+    border-radius: 10px; padding: 10px 16px; font-size: 15.5px; line-height: 1.45; max-width: 900px; }
+  .hideui #caption { bottom: 18px; }
+  #intro { inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(5, 9, 18, .72);
+    transition: opacity .6s; }
+  #intro .card { background: #0d1629; border: 1px solid #2a3a5e; border-radius: 14px; padding: 26px 32px; max-width: 760px;
+    font-size: 16.5px; line-height: 1.6; }
+  #intro h2 { margin: 0 0 12px; font-size: 24px; }
+  #intro ul { margin: 0; padding-left: 20px; }
+  #intro li { margin: 4px 0; }
+  #intro .hint { color: var(--muted); font-size: 13px; margin-top: 14px; }
+  #controls { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 22px; display: flex; gap: 8px;
+    align-items: center; background: linear-gradient(transparent, rgba(4, 8, 16, .92)); }
+  button { background: #16233f; color: var(--text); border: 1px solid #2a3a5e; border-radius: 7px; padding: 6px 10px;
+    font: inherit; font-size: 13px; cursor: pointer; }
+  button.on { background: #24518f; border-color: #3a74c4; }
+  input[type=range] { flex: 1; accent-color: var(--route); }
+  .hideui #controls { display: none !important; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud" id="title"><h1 id="ttl"></h1><div class="sub" id="subttl"></div><div id="badge"></div></div>
+<div class="hud" id="clock"><div class="t" id="tclock">00:00</div><div class="s" id="tphase"></div></div>
+<div class="hud" id="banner"><div id="b1"></div><div class="b2" id="b2"></div></div>
+<div class="hud" id="side">
+  <h3>Swarm network right now</h3>
+  <div><span class="big" id="netconn">-</span> <span style="color:var(--muted)">nodes linked to the GCS</span></div>
+  <div class="grid2" style="margin-top:2px">
+    <div>Radio links up: <b id="netlinks">-</b></div><div>Shape: <b id="netshape">-</b></div>
+  </div>
+  <div style="margin-top:2px"><span id="pathlbl">Surveyor → GCS</span>: <span id="pathinfo">-</span></div>
+  <h3>PoI reports delivered</h3>
+  <div><span class="big" id="okcount">0</span> <span style="color:var(--muted)">/ <span id="totcount">0</span> within the 10 s rule</span></div>
+  <table id="ptab"></table>
+  <div id="feedbox" style="display:none"><h3>GCS decisions</h3><div id="feed" style="font-size:12.5px;line-height:1.5"></div></div>
+  <div id="legend"><h3>Legend</h3>
+    <div><span class="sw" style="background:var(--gcs);border-radius:2px"></span>GCS (ground control station)</div>
+    <div><span class="sw" style="background:var(--relay)"></span>Relay UAV: passes messages along</div>
+    <div><span class="sw" style="background:var(--surv)"></span>Surveyor UAV: searches for PoIs</div>
+    <div><span class="ln" style="background:var(--link);height:5px;opacity:.8"></span>Radio link (two UAVs within 100 m)</div>
+    <div><span class="ln" style="background:var(--route)"></span>Route each UAV uses toward the GCS</div>
+    <div><span class="sw" style="background:transparent;border:1.5px solid var(--link)"></span>100 m radio range</div>
+    <div class="amode"><span class="ln" style="background:repeating-linear-gradient(90deg,var(--surv) 0 4px,transparent 4px 7px)"></span>Surveyor assigned to a PoI (step 1)</div>
+    <div class="amode"><span class="ln" style="background:repeating-linear-gradient(90deg,#9fd0ff 0 4px,transparent 4px 7px)"></span>Relay assigned to a PoI (step 2)</div>
+    <div><span class="sw" style="background:var(--report)"></span>Report &nbsp;<span class="sw" style="background:var(--ack)"></span>Acknowledgement &nbsp;<span class="sw" style="background:var(--tasks)"></span>Task</div>
+  </div>
+</div>
+<div class="hud" id="caption"><div id="captxt"></div></div>
+<div class="hud" id="charts">
+  <div class="chart"><div class="ct" id="ct1"></div><canvas id="ch1"></canvas></div>
+  <div class="chart"><div class="ct" id="ct2"></div><canvas id="ch2"></canvas></div>
+  <div class="chart"><div class="ct" id="ct3"></div><canvas id="ch3"></canvas></div>
+  <div class="chart"><div class="ct" id="ct4"></div><canvas id="ch4"></canvas></div>
+</div>
+<div class="hud" id="intro"><div class="card" id="introcard">
+  <h2>How the UAV-X swarm talks</h2>
+  <ul>
+    <li><b style="color:var(--gcs)">GCS</b> is the ground station on the left. Every message has to reach it.</li>
+    <li>Each UAV's radio reaches only <b>100 m</b>. The targets are up to 1.5 km away, so no UAV can talk to the GCS directly.</li>
+    <li><b style="color:var(--relay)">13 relay UAVs</b> spread out about 90 m apart. Each one hears its neighbours, so together they form one connected chain from the GCS outwards.</li>
+    <li>The <b style="color:var(--surv)">surveyor</b> flies to each <b style="color:var(--poi)">point of interest (PoI)</b>. When it finds one, its report <b>hops UAV to UAV</b> along the chain to the GCS. The goal is under 10 s.</li>
+    <li>Every frame here was simulated in ns-3 over a real Wi-Fi (802.11a) radio model, running the team's own routing and retry code.</li>
+  </ul>
+  <div class="hint">Starting in a moment… (press any key to skip)</div>
+</div></div>
+<div id="controls">
+  <button id="play">Pause</button>
+  <span id="speeds"></span>
+  <input type="range" id="seek" min="0" max="1560" step="1" value="0">
+  <button id="tRange" class="on">Range</button>
+  <button id="tBeacons" class="on">Beacons</button>
+  <button id="tFocus" class="on">Slow-mo</button>
+  <button id="tCharts" class="on">Charts</button>
+  <button id="tIntro">Intro</button>
+  <button id="tHide">Hide UI (H)</button>
+</div>
+<script>
+const D = /*__DATA__*/null;
+const cv = document.getElementById('c'), cx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const C = { relay: css('--relay'), surv: css('--surv'), gcs: css('--gcs'), dead: css('--dead'), route: css('--route'),
+  report: css('--report'), ack: css('--ack'), tasks: css('--tasks'), poi: css('--poi'), muted: css('--muted'),
+  text: css('--text'), link: css('--link') };
+const KC = { POI_REPORT: C.report, ACK: C.ack, POI_CONFIRMED: C.ack, TASK_DONE: C.report, TASKS: C.tasks, STATUS: '#7f93b8' };
+const NN = D.nn, SURV = +D.meta.surveyor, RANGE = +D.meta.range || 100, TMAX = D.P.length - 1;
+const SURVS = new Set((D.surveyors && D.surveyors.length) ? D.surveyors : [SURV]);
+const AMODE = SURVS.size > 1;
+const isSurv = k => SURVS.has(k);
+const ASG = D.assigns || [];
+if (AMODE) {
+  document.body.classList.add('assignmode');
+  $('feedbox').style.display = 'block';
+  $('pathlbl').textContent = 'Surveyors with a route to GCS';
+  $('introcard').innerHTML = `<h2>How the UAV-X swarm is tasked</h2><ul>
+    <li><b style="color:var(--gcs)">GCS</b> is the ground station on the left. Every report has to reach it, ideally within 10 s.</li>
+    <li>The fleet is ${NN - 1} UAVs: <b style="color:var(--surv)">${SURVS.size} surveyors</b> and <b style="color:var(--relay)">${NN - 1 - SURVS.size} relays</b>. Each radio reaches only <b>100 m</b>.</li>
+    <li><b>Step 1:</b> whenever points of interest (PoIs) are waiting, the GCS first gives each one to the <b>nearest free surveyor</b> (orange dashed line).</li>
+    <li><b>Step 2:</b> only then does it send <b>one relay per PoI</b> to the spot that links that PoI into the swarm (blue dashed line).</li>
+    <li>If the PoI is still out of the swarm's reach, the surveyor <b>carries the report back</b> into range after surveying (ferry).</li>
+    <li>Every radio frame was simulated in ns-3 (802.11a Wi-Fi) running the team's own routing and retry code.</li></ul>
+    <div class="hint">Starting in a moment… (press any key to skip)</div>`;
+}
+const TN = {}; D.targets.forEach(t => TN[t.i] = t.name);
+const METRIC = (D.meta2 && D.meta2.metric) || 'etx';
+$('badge').textContent = METRIC === 'hop' ? 'Routing: min-hop distance-vector (how AODV / OLSR / DSDV pick routes)'
+  : 'Routing: ETX distance-vector, your team stack (routing.py + ARQ)';
+if (METRIC === 'hop') $('badge').classList.add('hop');
+const DIST = D.dist || [];
+const JAM = DIST.find(d => d[0] === 'jam'), BERW = DIST.find(d => d[0] === 'ber');
+const jamOn = t => JAM && t >= +JAM[1] && t < +JAM[2];
+// timeline of switch-type disturbances for captions
+const DEV = [];
+if (JAM) { DEV.push([+JAM[1], 'jamon'], [+JAM[2], 'jamoff']); }
+if (BERW && +BERW[1] > 0) { DEV.push([+BERW[1], 'beron'], [+BERW[2], 'beroff']); }
+DEV.sort((a, b) => a[0] - b[0]);
+let devIdx = 0;
+const HASCH = !!(D.ctr && D.ctr.length);
+if (HASCH) document.body.classList.add('withcharts');
+const MISSION = +D.meta.missionTime || 1500;
+$('ttl').textContent = D.title;
+$('subttl').textContent = `${NN - 1} UAVs (${NN - 1 - SURVS.size} relays + ${SURVS.size} surveyor${SURVS.size > 1 ? 's' : ''}) · 100 m radio range · 802.11a Wi-Fi in ns-3 · team's ETX routing + ARQ retries`;
+$('seek').max = TMAX;
+const U = k => k === 0 ? 'GCS' : 'U' + k;
+
+// ---------- world -> screen ----------
+let W, H, S, ox, oy;
+const xs = [], ys = [];
+for (const fr of D.P) for (const n of fr) { xs.push(n[2]); ys.push(n[3]); }
+D.targets.forEach(t => { xs.push(t.x); ys.push(t.y); });
+const bx0 = Math.min(...xs) - 40, bx1 = Math.max(...xs) + 40, by0 = Math.min(...ys) - 40, by1 = Math.max(...ys) + 40;
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  W = innerWidth; H = innerHeight; cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const padL = 30, padR = 360, padT = 96, padB = document.body.classList.contains('withcharts') ? 330 : 120;
+  S = Math.min((W - padL - padR) / (bx1 - bx0), (H - padT - padB) / (by1 - by0));
+  ox = padL + ((W - padL - padR) - S * (bx1 - bx0)) / 2 - S * bx0;
+  oy = padT + ((H - padT - padB) - S * (by1 - by0)) / 2 + S * by1;
+}
+addEventListener('resize', resize); resize();
+const sx = x => ox + S * x, sy = y => oy - S * y;
+
+// ---------- state ----------
+let simT = 0, speed = 10, playing = true, lastWall = performance.now();
+let showRange = true, showBeacons = true, focusOn = true, introUntil = 0;
+let rxIdx = 0, detIdx = 0, killIdx = 0, outIdx = 0, asgIdx = 0;
+const survOf = {}, relayOf = {}, anchorOf = {}, ferrying = {}, feed = [];
+const trails = {};
+let flights = [], chains = {}, focus = null, banner = null, trail = [], event = null;
+const dead = new Set(), outage = new Set(), detected = {}, delivered = {}, arrived = {}, paths = {};
+
+function pos(t) {
+  const i = Math.max(0, Math.min(TMAX, Math.floor(t))), j = Math.min(TMAX, i + 1), f = Math.max(0, Math.min(1, t - i));
+  const a = D.P[i], b = D.P[j];
+  return a.map((n, k) => [n[2] + (b[k][2] - n[2]) * f, n[3] + (b[k][3] - n[3]) * f, (n[6] ?? 0) + ((b[k][6] ?? 0) - (n[6] ?? 0)) * f]);
+}
+
+function resetTo(t) {
+  simT = t; flights = []; chains = {}; focus = null; trail = []; event = null;
+  dead.clear(); outage.clear();
+  for (const o of [detected, delivered, arrived, paths, survOf, relayOf, anchorOf, ferrying, trails]) for (const k in o) delete o[k];
+  feed.length = 0;
+  asgIdx = 0; while (asgIdx < ASG.length && ASG[asgIdx][0] <= t) applyAssign(ASG[asgIdx++], false);
+  devIdx = 0; while (devIdx < DEV.length && DEV[devIdx][0] <= t) devIdx++;
+  rxIdx = D.rx.findIndex(e => e[0] > t); if (rxIdx < 0) rxIdx = D.rx.length;
+  for (const e of D.rx) if (e[0] <= t && e[1] === 'POI_REPORT' && e[3] === 0 && !(e[7] in delivered)) delivered[e[7]] = arrived[e[7]] = e[0];
+  detIdx = 0; while (detIdx < D.detects.length && D.detects[detIdx][0] <= t) { detected[D.detects[detIdx][2]] = D.detects[detIdx][0]; detIdx++; }
+  killIdx = 0; while (killIdx < D.kills.length && D.kills[killIdx][0] <= t) dead.add(D.kills[killIdx++][1]);
+  outIdx = 0; while (outIdx < D.outages.length && D.outages[outIdx][0] <= t) { const o = D.outages[outIdx++]; o[2] ? outage.add(o[1]) : outage.delete(o[1]); }
+  for (let s = Math.max(0, t - 150); s <= t; s += 1) { const q = pos(s); for (const k of SURVS) (trails[k] = trails[k] || []).push(q[k]); }
+}
+
+function say(a, b, ms = 4200) { banner = { a, b, until: performance.now() + ms }; $('b1').textContent = a; $('b2').textContent = b || ''; $('banner').style.opacity = 1; }
+function explain(html, ms = 6500) { event = { html, until: performance.now() + ms }; }
+const tname = i => (D.targets[i] || {}).name || ('PoI ' + i);
+const fmtLat = s => s == null ? '-' : s < 1 ? (s * 1000).toFixed(0) + ' ms' : s.toFixed(1) + ' s';
+const pathStr = p => p.map(U).join(' → ');
+
+function addFeed(html, t) { feed.unshift(`<div><span style="color:var(--muted)">${clock(t)}</span> ${html}</div>`); feed.length = Math.min(feed.length, 7); }
+function clock(t) { return `${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`; }
+function applyAssign(a, live) {
+  const [t, kind, k, poi, x, y] = a, nm = TN[poi] || ('PoI ' + poi);
+  if (kind === 0) { survOf[poi] = k; delete ferrying[k];
+    addFeed(`<b style="color:var(--surv)">Step 1</b>: ${nm} → surveyor ${U(k)}`, t);
+    if (live) { say(`Step 1: ${nm} goes to surveyor ${U(k)}`, 'The nearest free surveyor gets the PoI first', 3500);
+      explain(`<b>Step 1, surveyor first.</b> Point of interest ${nm} is waiting, so the GCS gives it to the nearest free surveyor, ${U(k)} (orange dashed line). Relays are only placed after every waiting PoI has a surveyor.`, 6000); } }
+  else if (kind === 1) { relayOf[poi] = k; anchorOf[poi] = [x, y];
+    addFeed(`<b style="color:var(--relay)">Step 2</b>: relay ${U(k)} → ${nm}`, t);
+    if (live) { say(`Step 2: relay ${U(k)} goes to ${nm}`, 'One relay per PoI, placed where it links the PoI into the swarm', 3500);
+      explain(`<b>Step 2, then the relay.</b> Now that ${nm} has its surveyor, the GCS sends one relay, ${U(k)}, to the spot that best links ${nm} into the connected swarm (blue dashed line to the ring). One relay can extend the swarm by about 90 m.`, 6000); } }
+  else if (kind === 2) { ferrying[k] = [x, y];
+    addFeed(`${U(k)} ferries the ${nm} report`, t);
+    if (live) { say(`${U(k)} carries the ${nm} report back`, `${nm} is out of the swarm's radio reach`, 4500);
+      explain(`<b>Out of reach, so ferry.</b> One relay was not enough to connect ${nm} to the swarm, so surveyor ${U(k)} keeps the report on board and flies back until it is within 100 m of a connected UAV. The report then hops to the GCS, but late.`, 7000); } }
+  else if (kind === 3) { if (relayOf[poi] === k) delete relayOf[poi]; delete anchorOf[poi]; }
+  else if (kind === 4) { delete survOf[poi]; addFeed(`${nm} survey done`, t); }
+}
+function spawn(e, now, gap, dur) {
+  const [t, kind, from, to, src, fin, att] = e;
+  const key = kind + ':' + src + ':' + fin + ':' + att + (kind === 'ACK' ? ':' + to : '');
+  let start = now;
+  if (chains[key] && t - chains[key].t < 1.0) start = Math.max(now, chains[key].start + gap);
+  chains[key] = { t, start };
+  const fl = { kind, from, to, start, dur, small: kind === 'STATUS' };
+  flights.push(fl);
+  return fl;
+}
+
+function processUntil(t1, now) {
+  while (devIdx < DEV.length && DEV[devIdx][0] <= t1) {
+    const [t, k] = DEV[devIdx++];
+    if (k === 'jamon') { say('Interference switched ON', `Every frame received inside the red zone now has bit errors (rate ${JAM[6]})`, 5000);
+      explain(`<b>Interference!</b> UAVs inside the red circle now receive corrupted frames. ${METRIC === 'hop' ? 'Min-hop routing keeps using these links as long as they work at all, so frames need many retries.' : 'The ETX router sees the delivery ratio of these links drop, their cost rises, and it moves traffic to cleaner links if there is another path.'} Watch the delivery and retry charts.`, 9000); }
+    else if (k === 'jamoff') { say('Interference switched OFF', 'Links in the zone recover', 3500); }
+    else if (k === 'beron') { say(`Bit errors on every link (${BERW[3]})`, 'Every radio frame now has a chance of being corrupted', 5000);
+      explain(`<b>Noise everywhere.</b> Every frame on every link now has bit errors. Big frames (the 560 B status beacons that carry the routes) suffer most, so routes become less stable. Reliable messages are retried by ARQ.`, 9000); }
+    else if (k === 'beroff') { say('Bit errors switched OFF', 'The channel is clean again', 3500); }
+  }
+  while (asgIdx < ASG.length && ASG[asgIdx][0] <= t1) applyAssign(ASG[asgIdx++], true);
+  while (outIdx < D.outages.length && D.outages[outIdx][0] <= t1) {
+    const o = D.outages[outIdx++];
+    if (o[2]) { outage.add(o[1]); say(`${U(o[1])} radio outage`, 'This relay goes silent for a while');
+      explain(`<b>${U(o[1])}'s radio has gone quiet.</b> Its neighbours stop hearing it, so the chain has a gap. Messages wait in each UAV's outbox and are resent automatically once the link returns.`); }
+    else { outage.delete(o[1]); say(`${U(o[1])} radio back`, 'Waiting messages are flushed and resent'); }
+  }
+  while (killIdx < D.kills.length && D.kills[killIdx][0] <= t1) {
+    const k = D.kills[killIdx++]; dead.add(k[1]);
+    say(`Relay ${U(k[1])} has failed`, 'Failure test: one link in the chain is gone', 5000);
+    explain(`<b>Relay ${U(k[1])} failed.</b> The chain is now cut in two: UAVs beyond the gap can still hear each other, but cannot reach the GCS. The routing marks the route as down and the GCS re-plans the relays to close the gap.`, 9000);
+  }
+  while (rxIdx < D.rx.length && D.rx[rxIdx][0] <= t1) {
+    const e = D.rx[rxIdx++];
+    if (e[1] === 'STATUS') continue;
+    const fl = spawn(e, now, focus ? 160 : 70, focus ? 280 : 420);
+    if (e[1] === 'POI_REPORT') {
+      const p = e[7];
+      if (e[2] === e[4] || !paths[p]) paths[p] = [e[2]];
+      if (paths[p][paths[p].length - 1] !== e[3]) paths[p].push(e[3]);
+      if (e[3] === 0 && !(p in arrived)) {
+        arrived[p] = e[0];
+        const r = D.reports[p] || {}, lat = e[0] - (detected[p] ?? e[0]), path = paths[p].slice();
+        fl.onDone = () => {
+          delivered[p] = e[0];
+          say(`${tname(p)} report reached the GCS in ${fmtLat(lat)}`, pathStr(path), 6000);
+          explain(`<b>Delivered.</b> The report took ${path.length - 1} hops: ${pathStr(path)}. ` +
+            (lat <= 10 ? `That is ${fmtLat(lat)}, well inside the 10 s rule. The GCS sends back an acknowledgement (green) the same way.`
+                       : AMODE ? `That took ${fmtLat(lat)}: too slow, because ${tname(p)} was out of the swarm's reach and the report had to be carried back first.`
+                       : `That took ${fmtLat(lat)}: too slow, because the chain was broken and the report had to wait until the relays re-formed.`) +
+            (r.attempts > 1 ? ` It needed ${r.attempts} send attempts.` : ''), 7000);
+        };
+      }
+    }
+  }
+  while (detIdx < D.detects.length && D.detects[detIdx][0] <= t1) {
+    const d = D.detects[detIdx++];
+    detected[d[2]] = d[0];
+    say(`Surveyor ${U(d[1])} found ${tname(d[2])}`, 'Sending the report to the GCS…', 3500);
+    if (!AMODE) explain(`<b>The surveyor found point of interest ${tname(d[2])}.</b> It can't reach the GCS directly, so it hands the report (yellow dot) to its nearest neighbour, which passes it on hop by hop along the chain.`, 6000);
+  }
+}
+
+function step(now) {
+  const dt = Math.min(0.25, (now - lastWall) / 1000); lastWall = now;
+  const intro = now < introUntil;
+  $('intro').style.opacity = intro ? 1 : 0; $('intro').style.visibility = intro ? 'visible' : 'hidden';
+  if (playing && !intro) {
+    let t1 = simT + dt * speed;
+    if (focus) {
+      t1 = Math.min(focus.end, simT + dt * 0.02);
+      const pending = flights.some(f => !f.small && now < f.start + f.dur);
+      if (!pending && now > focus.minWall) { t1 = focus.end; focus = null; }
+    } else if (focusOn && detIdx < D.detects.length && D.detects[detIdx][0] <= t1) {
+      const d = D.detects[detIdx], r = D.reports[d[2]] || {};
+      const lat = r.lat != null && r.lat <= 10 ? r.lat : 0.05;
+      t1 = d[0];
+      processUntil(t1, now); simT = t1;
+      focus = { end: d[0] + Math.min(lat + (r.ack != null && r.ack <= 10 ? Math.max(0, r.ack - lat) : 0) + 0.3, 3), minWall: now + 1500 };
+    }
+    t1 = Math.min(t1, TMAX);
+    processUntil(t1, now);
+    if (Math.floor(t1) !== Math.floor(simT)) { const q = pos(t1); for (const k of SURVS) { const tr = (trails[k] = trails[k] || []); tr.push(q[k]); if (tr.length > 150) tr.splice(0, tr.length - 150); } }
+    simT = t1;
+    if (simT >= TMAX) playing = false;
+  }
+  draw(now);
+  requestAnimationFrame(step);
+}
+
+// ---------- network state ----------
+function network(p, fr) {
+  const alive = k => !dead.has(k) && !outage.has(k) && fr[k][1];
+  const links = [], adj = Array.from({ length: NN }, () => []);
+  for (let a = 0; a < NN; a++) for (let b = a + 1; b < NN; b++) {
+    if (!alive(a) || !alive(b)) continue;
+    const dx = p[a][0] - p[b][0], dy = p[a][1] - p[b][1], dz = p[a][2] - p[b][2], d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    if (d <= RANGE) { links.push([a, b, d]); adj[a].push(b); adj[b].push(a); }
+  }
+  const seen = new Set([0]), st = [0];
+  while (st.length) { const x = st.pop(); for (const y of adj[x]) if (!seen.has(y)) { seen.add(y); st.push(y); } }
+  const nAlive = [...Array(NN).keys()].filter(alive).length;
+  const maxDeg = Math.max(...adj.map(a => a.length));
+  const shape = links.length >= nAlive * (nAlive - 1) / 2 ? 'full mesh' : maxDeg <= 3 ? 'chain' : 'partial mesh';
+  return { alive, links, seen, nAlive, shape };
+}
+
+function stateCaption(net, fr) {
+  if (AMODE && simT > 5 && simT <= MISSION) {
+    const act = Object.keys(survOf).length, conn = [...SURVS].filter(k => net.seen.has(k) && net.alive(k)).length;
+    return `<b>${act} PoI${act === 1 ? '' : 's'} being surveyed.</b> Each round the GCS first gives every waiting PoI to the nearest free surveyor (orange dashed), then sends one relay per PoI (blue dashed). Right now ${conn} of ${SURVS.size} surveyors have a radio path to the GCS; the others are beyond 100 m of the swarm.`;
+  }
+  if (simT < 5) return `<b>On the launch pad.</b> All ${NN} nodes are within 100 m of each other, so every UAV hears every other one directly (full mesh). Each UAV broadcasts a short status beacon every second (the rings), which is how neighbours discover each other and share routes.`;
+  if (simT > MISSION) return `<b>Mission over, everyone flies home.</b> As the UAVs bunch up near the GCS, more of them come within 100 m of each other and the network turns back into a full mesh.`;
+  if (net.shape !== 'chain' && net.links.length > NN) return `<b>The swarm is spreading out.</b> The relays fly out along the line to the target, spacing themselves about 90 m apart. Links (blue bands) drop as UAVs move out of each other's 100 m range, but every UAV stays linked to at least one neighbour.`;
+  const disc = NN - net.seen.size - (NN - net.nAlive);
+  if (disc > 0) return `<b>${disc} UAV${disc > 1 ? 's are' : ' is'} cut off from the GCS.</b> They are out of range of the chain right now. Their messages wait in an outbox and are resent automatically (ARQ) as soon as the link comes back.`;
+  return `<b>The whole swarm is connected as one chain.</b> Radio range is 100 m and the relays are about 90 m apart, so each UAV hears only its neighbours (blue bands). Messages still reach every UAV by hopping along the chain. The cyan arrows show which neighbour each UAV forwards to on its way to the GCS.`;
+}
+
+// ---------- drawing ----------
+function nodeColor(k) { return dead.has(k) ? C.dead : outage.has(k) ? '#55627d' : k === 0 ? C.gcs : isSurv(k) ? C.surv : C.relay; }
+function draw(now) {
+  cx.clearRect(0, 0, W, H);
+  cx.lineWidth = 1; cx.strokeStyle = 'rgba(80,110,160,0.09)';
+  for (let x = Math.ceil(bx0 / 100) * 100; x <= bx1; x += 100) { cx.beginPath(); cx.moveTo(sx(x), sy(by0)); cx.lineTo(sx(x), sy(by1)); cx.stroke(); }
+  for (let y = Math.ceil(by0 / 100) * 100; y <= by1; y += 100) { cx.beginPath(); cx.moveTo(sx(bx0), sy(y)); cx.lineTo(sx(bx1), sy(y)); cx.stroke(); }
+  cx.strokeStyle = C.muted; cx.fillStyle = C.muted; cx.lineWidth = 2; cx.font = '12px Segoe UI, sans-serif';
+  const sbx = sx(bx1) - S * 200 - 10, sby = sy(by0) - 4;
+  cx.beginPath(); cx.moveTo(sbx, sby); cx.lineTo(sbx + S * 200, sby); cx.stroke(); cx.fillText('200 m', sbx + S * 100 - 16, sby - 6);
+
+  const p = pos(simT), fr = D.P[Math.min(TMAX, Math.floor(simT))];
+  const net = network(p, fr), alive = net.alive;
+
+  // PoIs
+  D.targets.forEach(t => {
+    if (t.appear > simT) return;
+    const X = sx(t.x), Y = sy(t.y), done = t.i in delivered, det = t.i in detected;
+    const r = D.reports[t.i] || {};
+    const col = done ? (r.status === 'late' ? C.dead : C.gcs) : det ? C.poi : '#c9b36a';
+    cx.save(); cx.translate(X, Y); cx.rotate(Math.PI / 4);
+    cx.fillStyle = col + (done ? 'ff' : '55'); cx.strokeStyle = col; cx.lineWidth = 2;
+    cx.fillRect(-7, -7, 14, 14); cx.strokeRect(-7, -7, 14, 14); cx.restore();
+    if (det && !done) { const ph = (now / 600) % 1; cx.strokeStyle = C.poi; cx.globalAlpha = 1 - ph; cx.beginPath(); cx.arc(X, Y, 10 + 10 * ph, 0, 7); cx.stroke(); cx.globalAlpha = 1; }
+    cx.fillStyle = C.text; cx.font = '600 13px Segoe UI, sans-serif'; cx.fillText(t.name, X + 11, Y - 9);
+  });
+
+  if (JAM) {
+    const X = sx(+JAM[3]), Y = sy(+JAM[4]), R = S * +JAM[5], on = jamOn(simT);
+    cx.save(); cx.beginPath(); cx.arc(X, Y, R, 0, 7);
+    cx.fillStyle = on ? `rgba(255,60,80,${0.16 + 0.06 * Math.sin(now / 200)})` : 'rgba(255,60,80,0.04)'; cx.fill();
+    cx.setLineDash(on ? [] : [5, 5]); cx.strokeStyle = on ? 'rgba(255,80,100,0.9)' : 'rgba(255,80,100,0.35)'; cx.lineWidth = 2; cx.stroke();
+    cx.setLineDash([]); cx.font = '600 12px Segoe UI, sans-serif'; cx.fillStyle = on ? '#ff8090' : 'rgba(255,128,144,0.5)';
+    cx.fillText(on ? 'INTERFERENCE ON' : 'interference zone (off)', X - R * 0.7, Y - R - 6); cx.restore();
+  }
+  // 100 m range bubbles (overlaps show who can hear whom)
+  if (showRange) for (let k = 0; k < NN; k++) if (alive(k)) {
+    cx.beginPath(); cx.arc(sx(p[k][0]), sy(p[k][1]), S * RANGE, 0, 7);
+    cx.fillStyle = 'rgba(111,143,208,0.045)'; cx.fill(); cx.strokeStyle = 'rgba(111,143,208,0.22)'; cx.lineWidth = 1; cx.stroke();
+  }
+  // beacon rings: each UAV broadcasts a STATUS beacon every second
+  if (showBeacons) for (let k = 0; k < NN; k++) if (alive(k)) {
+    const ph = ((now / 1600) + k * 0.137) % 1;
+    cx.beginPath(); cx.arc(sx(p[k][0]), sy(p[k][1]), S * RANGE * ph, 0, 7);
+    cx.strokeStyle = `rgba(160,190,255,${0.35 * (1 - ph)})`; cx.lineWidth = 1.5; cx.stroke();
+  }
+  // radio links: wide bands, brighter when closer
+  cx.lineCap = 'round';
+  for (const [a, b, d] of net.links) {
+    const q = Math.max(0.25, 1 - d / RANGE);
+    cx.strokeStyle = `rgba(111,143,208,${0.35 + 0.45 * q})`; cx.lineWidth = 6;
+    cx.beginPath(); cx.moveTo(sx(p[a][0]), sy(p[a][1])); cx.lineTo(sx(p[b][0]), sy(p[b][1])); cx.stroke();
+  }
+  // routes (next hop toward the GCS)
+  for (let k = 1; k < NN; k++) {
+    const nh = fr[k][0]; if (nh < 0 || !alive(k) || !alive(nh)) continue;
+    cx.strokeStyle = C.route; cx.lineWidth = 1.6;
+    arrow(sx(p[k][0]), sy(p[k][1]), sx(p[nh][0]), sy(p[nh][1]), 7);
+  }
+  // assignment lines: step 1 surveyor -> PoI, step 2 relay -> its spot
+  cx.save(); cx.setLineDash([7, 6]); cx.lineWidth = 2;
+  for (const poi in survOf) { const k = survOf[poi], t = D.targets[poi]; if (!t || !alive(k)) continue;
+    cx.strokeStyle = 'rgba(255,165,61,0.85)'; cx.beginPath(); cx.moveTo(sx(p[k][0]), sy(p[k][1])); cx.lineTo(sx(t.x), sy(t.y)); cx.stroke(); }
+  for (const poi in relayOf) { const k = relayOf[poi], a = anchorOf[poi], t = D.targets[poi]; if (!a || !alive(k)) continue;
+    cx.strokeStyle = 'rgba(159,208,255,0.85)'; cx.beginPath(); cx.moveTo(sx(p[k][0]), sy(p[k][1])); cx.lineTo(sx(a[0]), sy(a[1])); cx.stroke();
+    cx.setLineDash([]); cx.beginPath(); cx.arc(sx(a[0]), sy(a[1]), 9, 0, 7); cx.stroke(); cx.setLineDash([7, 6]);
+    if (t) { cx.strokeStyle = 'rgba(159,208,255,0.3)'; cx.beginPath(); cx.moveTo(sx(a[0]), sy(a[1])); cx.lineTo(sx(t.x), sy(t.y)); cx.stroke(); } }
+  for (const k in ferrying) { const h = ferrying[k]; if (!alive(+k)) continue;
+    cx.strokeStyle = 'rgba(255,216,77,0.9)'; cx.beginPath(); cx.moveTo(sx(p[k][0]), sy(p[k][1])); cx.lineTo(sx(h[0]), sy(h[1])); cx.stroke();
+    if (Math.hypot(p[k][0] - h[0], p[k][1] - h[1]) < 3) delete ferrying[k]; }
+  cx.restore();
+  // surveyor paths to the GCS
+  let nOk = 0, best = null;
+  for (const sv of SURVS) {
+    const path = [sv]; let cur = sv, ok = false;
+    for (let i = 0; i < NN; i++) { const nh = fr[cur][0]; if (nh < 0 || !alive(cur) || !alive(nh) || path.includes(nh)) break; path.push(nh); cur = nh; if (nh === 0) { ok = true; break; } }
+    if (!ok) continue;
+    nOk++; if (!best || path.length > best.length) best = path;
+    cx.save(); cx.shadowColor = C.route; cx.shadowBlur = 10; cx.strokeStyle = 'rgba(56,232,255,0.55)'; cx.lineWidth = 3; cx.beginPath();
+    path.forEach((k, i) => i ? cx.lineTo(sx(p[k][0]), sy(p[k][1])) : cx.moveTo(sx(p[k][0]), sy(p[k][1]))); cx.stroke(); cx.restore();
+  }
+  $('pathinfo').innerHTML = AMODE ? `<span class="${nOk === SURVS.size ? 'ok' : 'late'}">${nOk}/${SURVS.size}</span>`
+    : (nOk ? `<span class="ok">${best.length - 1} hops</span>` : `<span class="late">no route right now</span>`);
+  $('netconn').innerHTML = `<span class="${net.seen.size === net.nAlive ? 'ok' : 'late'}">${net.seen.size}/${net.nAlive}</span>`;
+  $('netlinks').textContent = net.links.length;
+  $('netshape').textContent = net.shape;
+
+  // surveyor trail
+  cx.lineWidth = 2; for (const k in trails) { const trail = trails[k]; for (let i = 1; i < trail.length; i++) { cx.strokeStyle = `rgba(255,165,61,${(AMODE ? 0.3 : 0.5) * i / trail.length})`; cx.beginPath(); cx.moveTo(sx(trail[i - 1][0]), sy(trail[i - 1][1])); cx.lineTo(sx(trail[i][0]), sy(trail[i][1])); cx.stroke(); } }
+
+  // packets
+  for (const f of flights) if (f.onDone && now >= f.start + f.dur) { f.onDone(); f.onDone = null; }
+  flights = flights.filter(f => now < f.start + f.dur + 50);
+  for (const f of flights) {
+    if (now < f.start) continue;
+    const u = Math.min(1, (now - f.start) / f.dur), a = p[f.from], b = p[f.to];
+    const X = sx(a[0] + (b[0] - a[0]) * u), Y = sy(a[1] + (b[1] - a[1]) * u);
+    cx.save(); cx.fillStyle = KC[f.kind] || '#fff'; cx.shadowColor = cx.fillStyle; cx.shadowBlur = 16;
+    cx.beginPath(); cx.arc(X, Y, 6, 0, 7); cx.fill(); cx.restore();
+  }
+
+  // nodes
+  for (let k = NN - 1; k >= 0; k--) {
+    const X = sx(p[k][0]), Y = sy(p[k][1]), col = nodeColor(k);
+    cx.fillStyle = col; cx.strokeStyle = '#0b1324'; cx.lineWidth = 2;
+    if (k === 0) { cx.fillRect(X - 10, Y - 10, 20, 20); cx.strokeRect(X - 10, Y - 10, 20, 20); }
+    else { cx.beginPath(); cx.arc(X, Y, isSurv(k) ? 8.5 : 7, 0, 7); cx.fill(); cx.stroke(); }
+    if (dead.has(k)) { cx.strokeStyle = C.dead; cx.lineWidth = 3; cx.beginPath(); cx.moveTo(X - 10, Y - 10); cx.lineTo(X + 10, Y + 10); cx.moveTo(X + 10, Y - 10); cx.lineTo(X - 10, Y + 10); cx.stroke(); }
+    const lbl = k === 0 ? 'GCS' : (!AMODE && isSurv(k)) ? 'U' + k + ' surveyor' : 'U' + k;
+    cx.font = (k === 0 || isSurv(k) ? '600 ' : '') + '12px Segoe UI, sans-serif';
+    cx.lineWidth = 4; cx.strokeStyle = '#070d1a'; cx.lineJoin = 'round';
+    cx.strokeText(lbl, X + 10, Y + 16); cx.fillStyle = C.text; cx.fillText(lbl, X + 10, Y + 16);
+  }
+
+  // HUD
+  const mm = Math.floor(simT / 60), ss = Math.floor(simT % 60);
+  $('tclock').textContent = `T+ ${String(mm).padStart(2, '0')}:${String(ss).padStart(2, '0')}`;
+  $('tphase').textContent = (focus ? 'slow motion · ' : '') + (playing ? speed + '× real time' : 'paused');
+  if (banner && now > banner.until) { $('banner').style.opacity = 0; banner = null; }
+  if (event && now > event.until) event = null;
+  $('captxt').innerHTML = event ? event.html : stateCaption(net, fr);
+  let okc = 0, rows = [];
+  D.targets.forEach(t => {
+    const r = D.reports[t.i] || {}, det = t.i in detected, done = t.i in delivered;
+    let st = '<span class="wait">waiting</span>', lat = '';
+    if (t.appear > simT) st = '<span class="wait">not yet</span>';
+    if (det && !done) st = '<span class="live">sending…</span>';
+    if (done) { const L = delivered[t.i] - detected[t.i]; const good = L <= 10; okc += good; st = `<span class="${good ? 'ok' : 'late'}">${good ? '✓' : '✗'} ${fmtLat(L)}</span>`; lat = r.hops ? r.hops + ' hops' : ''; }
+    if (AMODE && !done) lat = (t.i in survOf ? `<span style="color:var(--surv)">${U(survOf[t.i])}</span>` : '') + (t.i in relayOf ? ` + <span style="color:var(--relay)">${U(relayOf[t.i])}</span>` : '');
+    if (D.targets.length > 12 && t.appear > simT) return;
+    rows.push(`<tr><td>${t.name}</td><td class="r" style="color:var(--muted)">${lat}</td><td class="r">${st}</td></tr>`);
+  });
+  if (rows.length > 12) rows = rows.slice(-10);
+  rows = rows.join('');
+  $('ptab').innerHTML = rows; if (AMODE) $('feed').innerHTML = feed.join(''); $('okcount').textContent = okc; $('totcount').textContent = D.targets.length;
+  $('seek').value = Math.floor(simT);
+  if (HASCH && document.body.classList.contains('withcharts')) drawCharts();
+}
+function arrow(x0, y0, x1, y1, hs) {
+  const a = Math.atan2(y1 - y0, x1 - x0), L = Math.hypot(x1 - x0, y1 - y0), m = Math.max(0, L - 11);
+  const ex = x0 + Math.cos(a) * m, ey = y0 + Math.sin(a) * m;
+  cx.beginPath(); cx.moveTo(x0, y0); cx.lineTo(ex, ey); cx.stroke();
+  cx.beginPath(); cx.moveTo(ex, ey); cx.lineTo(ex - hs * Math.cos(a - .45), ey - hs * Math.sin(a - .45));
+  cx.moveTo(ex, ey); cx.lineTo(ex - hs * Math.cos(a + .45), ey - hs * Math.sin(a + .45)); cx.stroke();
+}
+
+
+// ---------- live charts (all numbers logged by ns-3 once a second) ----------
+const CH = {};
+function prepCharts() {
+  const n = D.ctr.length, T = TMAX;
+  // 1: report delay per report
+  const rep = D.targets.map(t => { const r = D.reports[t.i] || {}; return r.lat != null ? [detTime(t.i), r.lat] : null; }).filter(Boolean);
+  // 2: unicast STATUS delivery per 10 s window
+  const pdr = [];
+  for (let i = 10; i < n; i++) { const a = D.ctr[i - 10], b = D.ctr[i]; const tx = b[1] - a[1], rx = b[2] - a[2]; pdr.push([b[0], tx > 0 ? 100 * Math.min(1, rx / tx) : null]); }
+  // 4: retransmissions per 10 s and frames waiting
+  const retx = [], wait = [];
+  for (let i = 10; i < n; i++) retx.push([D.ctr[i][0], D.ctr[i][3] - D.ctr[i - 10][3]]);
+  for (let s = 0; s <= T; s++) { let w = 0; for (const nd of D.P[s]) w += nd[7] || 0; wait.push([s, w]); }
+  // 3: route cost to GCS for every UAV
+  const cost = []; let cmax = 1;
+  for (let k = 1; k < NN; k++) { const ln = []; for (let s = 0; s <= T; s++) { const c = D.P[s][k][5]; ln.push([s, c == null ? null : c]); if (c != null && isFinite(c)) cmax = Math.max(cmax, Math.min(c, 60)); } cost.push([k, ln]); }
+  Object.assign(CH, { rep, pdr, retx, wait, cost, cmax, rmax: Math.max(5, ...retx.map(r => r[1])), wmax: Math.max(3, ...wait.map(w => w[1])) });
+}
+function detTime(i) { const d = D.detects.find(d => d[2] === i); return d ? d[0] : null; }
+function bands(g, W2, H2, x) {
+  for (const d of DIST) {
+    if (d[0] === 'jam' || d[0] === 'ber' || d[0] === 'outage') {
+      const a = x(+d[1]), b = x(+d[2]); g.fillStyle = d[0] === 'jam' ? 'rgba(255,60,80,0.16)' : d[0] === 'ber' ? 'rgba(176,124,255,0.16)' : 'rgba(150,150,150,0.2)';
+      g.fillRect(a, 0, Math.max(2, b - a), H2);
+    } else if (d[0] === 'kill') { g.fillStyle = 'rgba(255,77,94,0.9)'; g.fillRect(x(+d[1]) - 1, 0, 2, H2); }
+  }
+}
+function chartCanvas(id) {
+  const c = $(id), dpr = window.devicePixelRatio || 1, w = c.clientWidth, h = c.clientHeight;
+  if (!CH['img' + id] || CH['w' + id] !== w || CH['h' + id] !== h) {
+    CH['w' + id] = w; CH['h' + id] = h; c.width = w * dpr; c.height = h * dpr;
+    const off = document.createElement('canvas'); off.width = w * dpr; off.height = h * dpr;
+    const g = off.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    CH['img' + id] = off; CH['draw' + id](g, w, h);
+  }
+  return c;
+}
+const PADL = 34, PADB = 14;
+function axes(g, w, h, ymax, ylab, ticks) {
+  g.strokeStyle = 'rgba(120,140,180,0.35)'; g.fillStyle = C.muted; g.font = '10px Segoe UI, sans-serif'; g.lineWidth = 1;
+  for (const [v, lab] of ticks) { const y = ymax(v); g.beginPath(); g.moveTo(PADL, y); g.lineTo(w, y); g.stroke(); g.fillText(lab, 2, y + 3); }
+  for (let t = 0; t <= TMAX; t += TMAX > 900 ? 300 : 100) { const x = PADL + (w - PADL) * t / TMAX; g.fillText(t >= 60 ? Math.round(t / 60) + 'm' : t + 's', x - 6, h - 2); }
+}
+const xOf = w => t => PADL + (w - PADL) * t / TMAX;
+CH.drawch1 = (g, w, h) => {
+  const H2 = h - PADB, x = xOf(w), y = v => { const lv = Math.log10(Math.max(0.001, Math.min(1000, v))); return H2 - (lv + 3) / 6 * (H2 - 4); };
+  bands(g, w, H2, x); axes(g, w, h, y, '', [[0.001, '1ms'], [0.1, '0.1s'], [10, '10s'], [1000, '1000s']]);
+  g.strokeStyle = 'rgba(255,216,77,0.8)'; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(PADL, y(10)); g.lineTo(w, y(10)); g.stroke(); g.setLineDash([]);
+  for (const [t, l] of CH.rep) { g.fillStyle = l <= 10 ? C.gcs : C.dead; g.beginPath(); g.arc(x(t), y(l), 3, 0, 7); g.fill(); }
+};
+CH.drawch2 = (g, w, h) => {
+  const H2 = h - PADB, x = xOf(w), y = v => H2 - v / 100 * (H2 - 4);
+  bands(g, w, H2, x); axes(g, w, h, y, '', [[0, '0%'], [50, '50%'], [100, '100%']]);
+  line(g, CH.pdr, x, y, C.route, 1.8);
+};
+CH.drawch3 = (g, w, h) => {
+  const H2 = h - PADB, x = xOf(w), m = CH.cmax, y = v => H2 - Math.min(v, m) / m * (H2 - 4);
+  bands(g, w, H2, x); axes(g, w, h, y, '', [[0, '0'], [Math.round(m / 2), String(Math.round(m / 2))], [Math.round(m), String(Math.round(m))]]);
+  for (const [k, ln] of CH.cost) line(g, ln, x, y, isSurv(k) ? C.surv : 'rgba(77,163,255,0.55)', isSurv(k) ? 2 : 1);
+};
+CH.drawch4 = (g, w, h) => {
+  const H2 = h - PADB, x = xOf(w), m = Math.max(CH.rmax, CH.wmax), y = v => H2 - v / m * (H2 - 4);
+  bands(g, w, H2, x); axes(g, w, h, y, '', [[0, '0'], [Math.round(m / 2), String(Math.round(m / 2))], [Math.round(m), String(Math.round(m))]]);
+  line(g, CH.retx, x, y, C.dead, 1.6); line(g, CH.wait, x, y, C.report, 1.6);
+};
+function line(g, pts, x, y, col, lw) {
+  g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); let pen = false;
+  for (const [t, v] of pts) { if (v == null || !isFinite(v)) { pen = false; continue; } if (!pen) { g.moveTo(x(t), y(v)); pen = true; } else g.lineTo(x(t), y(v)); }
+  g.stroke();
+}
+function drawCharts() {
+  if (!CH.rep) prepCharts();
+  const T = Math.floor(simT);
+  const ctr = D.ctr[Math.min(D.ctr.length - 1, T)] || [];
+  const reps = CH.rep.filter(r => r[0] <= simT && r[0] + r[1] <= simT), ok = reps.filter(r => r[1] <= 10).length;
+  const lastPdr = (CH.pdr.filter(p => p[0] <= simT).pop() || [0, null])[1];
+  const sc = D.P[Math.min(TMAX, T)][SURV][5];
+  $('ct1').innerHTML = `Report delay to GCS · <b>${ok}/${reps.length}</b> within 10 s`;
+  $('ct2').innerHTML = `Status delivery (10 s window) · <b>${lastPdr == null ? '-' : lastPdr.toFixed(0) + '%'}</b>`;
+  $('ct3').innerHTML = `${METRIC === 'hop' ? 'Hop count' : 'ETX route cost'} to GCS per UAV · surveyor <b>${sc == null || !isFinite(sc) ? 'no route' : sc.toFixed(1)}</b>`;
+  $('ct4').innerHTML = `<span style="color:var(--dead)">Retries/10 s</span> <b>${(CH.retx.filter(r => r[0] <= simT).pop() || [0, 0])[1]}</b> · <span style="color:var(--report)">frames waiting</span> <b>${(CH.wait[Math.min(T, CH.wait.length - 1)] || [0, 0])[1]}</b>`;
+  for (const id of ['ch1', 'ch2', 'ch3', 'ch4']) {
+    const c = chartCanvas(id), g = c.getContext('2d'), dpr = window.devicePixelRatio || 1, w = CH['w' + id], h = CH['h' + id];
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height);
+    const xc = xOf(w)(simT) * dpr;
+    
+    g.globalAlpha = 1; g.drawImage(CH['img' + id], 0, 0, xc, c.height, 0, 0, xc, c.height);
+    g.fillStyle = C.text; g.fillRect(xc - 1, 0, 2 * dpr / 2, c.height - PADB * dpr);
+  }
+}
+addEventListener('resize', () => { for (const id of ['ch1', 'ch2', 'ch3', 'ch4']) CH['img' + id] = null; });
+
+// ---------- controls ----------
+const SPEEDS = [1, 5, 10, 20, 50, 100];
+$('speeds').innerHTML = SPEEDS.map(s => `<button data-s="${s}">${s}×</button>`).join(' ');
+function setSpeed(s) { speed = s; document.querySelectorAll('#speeds button').forEach(b => b.classList.toggle('on', +b.dataset.s === s)); }
+document.querySelectorAll('#speeds button').forEach(b => b.onclick = () => setSpeed(+b.dataset.s));
+setSpeed(10);
+function togglePlay() { if (simT >= TMAX) resetTo(0); playing = !playing; $('play').textContent = playing ? 'Pause' : 'Play'; }
+function showIntro() { introUntil = performance.now() + 12000; }
+$('play').onclick = togglePlay;
+$('seek').oninput = e => resetTo(+e.target.value);
+const tog = (id, fn) => $(id).onclick = () => { const v = fn(); $(id).classList.toggle('on', v); };
+tog('tRange', () => showRange = !showRange);
+tog('tBeacons', () => showBeacons = !showBeacons);
+tog('tFocus', () => focusOn = !focusOn);
+$('tIntro').onclick = showIntro;
+$('tCharts').onclick = () => { document.body.classList.toggle('withcharts'); $('tCharts').classList.toggle('on'); resize(); };
+if (!HASCH) $('tCharts').style.display = 'none';
+$('tHide').onclick = () => document.body.classList.toggle('hideui');
+addEventListener('keydown', e => {
+  if (performance.now() < introUntil) { introUntil = 0; e.preventDefault(); return; }
+  if (e.key === ' ') { e.preventDefault(); togglePlay(); }
+  else if (e.key === 'h' || e.key === 'H') document.body.classList.toggle('hideui');
+  else if (e.key === 'r' || e.key === 'R') { resetTo(0); playing = true; $('play').textContent = 'Pause'; showIntro(); }
+  else if (e.key === 'i' || e.key === 'I') showIntro();
+  else if (e.key === 'ArrowRight') resetTo(Math.min(TMAX, simT + 10));
+  else if (e.key === 'ArrowLeft') resetTo(Math.max(0, simT - 10));
+  else if (e.key >= '1' && e.key <= '6') setSpeed(SPEEDS[+e.key - 1]);
+});
+addEventListener('click', e => { if (performance.now() < introUntil && !e.target.closest('#controls')) introUntil = 0; });
+const q = new URLSearchParams(location.search);
+if (q.get('t')) resetTo(+q.get('t')); else { resetTo(0); showIntro(); }
+if (q.get('speed')) setSpeed(+q.get('speed'));
+requestAnimationFrame(t => { lastWall = t; step(t); });
+</script>
+</body>
+</html>

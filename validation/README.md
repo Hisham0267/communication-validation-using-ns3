@@ -1,0 +1,95 @@
+# Seed-23 communication validation: internal radio vs ns-3
+
+**Question:** if the radio under the UAV-X swarm is replaced by ns-3, does the GC1 mission on the
+team's scenario seed (23) still run correctly: does it finish, are all PoIs found and reported,
+is every report inside the 10 s rule, and does it come out the same as with the team's own
+radio model?
+
+**Answer (model-in-the-loop, seed 23, no disturbances): yes.** Every referee check that
+passes with the internal radio also passes with ns-3, the mission ends normally ("all UAVs
+finished"), 10/10 PoIs were found, surveyed and reported, and every report reached the GCS in at
+most 0.14 s, over relay chains of up to 13 hops. ns-3 answered 512,610 link queries during the
+run (802.11a, log-distance + NIST error model, hard 100 m range).
+
+## How it works
+
+`run_seed23.sh` runs GC1 with `--seed 23` twice, changing only the radio:
+
+| run | radio |
+|---|---|
+| internal | the team's own channel model (`radio_backend: internal`) |
+| ns3 | `UAVX_RADIO_BACKEND=ns3`: `radio_net` sends every node's position to the ns-3 program `uavx-bridge`, and ns-3 decides each link's delivery ratio, SNR and delay |
+
+Then `compare_runs.py` lines up the two referee `summary.json` files. ns-3 **passes** when:
+
+1. the mission ends the same way as the baseline;
+2. every referee check that passes with the internal radio also passes with ns-3;
+3. every PoI report reaches the GCS within 10 s.
+
+Checks that already fail with the internal radio are open swarm issues, not radio issues. They are
+listed, but they don't count against ns-3.
+
+Two harnesses:
+
+* **`mil` (model-in-the-loop):** the real swarm nodes (companion x14, GCS, radio_net,
+  scenario_manager, referee) on a simulated clock, with kinematic aircraft in place of
+  Gazebo + ArduPilot. A 45-min mission takes about 2 minutes. Not modelled: rotor/attitude
+  dynamics, EKF noise, wind, contact, camera imagery.
+* **`gazebo`:** the full stack, Gazebo Harmonic + 14 ArduPilot SITLs, headless. This is the
+  acceptance test, but it needs a strong machine (16 GB RAM and many cores) and hours of time.
+
+`--disturb` replays the seed-23 disturbance schedule from the reported practice run
+(`s23_disturbances.json`: uav4 and uav5 failures, BER and packet loss on uav1, an emergency PoI,
+and a 10 s comm outage on uav11).
+
+## Run it
+
+```bash
+# Docker (everything installed)
+docker compose run --rm sim validate mil
+docker compose run --rm sim validate mil --disturb
+docker compose run --rm sim validate gazebo            # heavy
+
+# on a machine with the ROS workspace and ns-3 (see ns3/README.md)
+NS3_DIR=~/ns-3.44 bash validation/run_seed23.sh mil
+```
+
+The script prints the verdict. `comparison_*.md` in the results folder has the full tables, and
+the exit code is 0 for OK and 1 when ns-3 differs.
+
+## Results
+
+### Seed 23, model-in-the-loop, no disturbances ([full table](results/seed23_mil/comparison_mil.md))
+
+| | internal radio | ns-3 radio |
+|---|---|---|
+| mission end | all UAVs finished | all UAVs finished |
+| mission completion rate | 1.0 | 1.0 |
+| PoIs found / surveyed / reported | 10 / 10 / 10 | 10 / 10 / 10 |
+| reports within 10 s | 10 / 10 | 10 / 10 |
+| report latency mean / max | 0.09 s / 0.14 s | 0.09 s / 0.14 s |
+| max hops of a report | 13 | 13 |
+| unicast delivery (ARQ) | 100 % | 100 % |
+| link latency mean / p95 | 4.98 / 6.33 ms | 4.97 / 6.33 ms |
+| unexpected route loss (UAV-s) | 10.0 | 2.0 |
+| no link beyond 100 m | pass | pass |
+| mission time (sim) | 2540 s | 2441 s |
+
+**Verdict: OK.** ns-3 reproduces the internal radio's behaviour on seed 23. Its 802.11a model is a
+little more forgiving close to the 100 m edge, so there are slightly fewer route drops and the
+mission finishes about 100 s sooner.
+
+Checks that fail **with both radios** (swarm issues, unchanged by ns-3): 20 m in-flight
+separation (12.5 m internal; ns-3 happened to pass with 23.9 m), area coverage ≥ 90 % (about 30 %),
+the sector sweep, and a few seconds of airborne route loss.
+
+### Seed 23 with the disturbance schedule
+
+Running (results are added here when they finish).
+
+### Gazebo SITL
+
+The Gazebo + ArduPilot run of seed 23 with both radios is `validate gazebo`. On Dec 2 it was
+not finished: the 14-UAV GC1 Gazebo run overheats the team laptop, and the cloud build of this
+image was still compiling. Level 4 (2 UAVs, 3 PoIs) in Gazebo with the ns-3 radio passed earlier,
+with all 3 reports at the GCS within 0.08 s (see `ns3/README.md`).

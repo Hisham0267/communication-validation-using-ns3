@@ -52,6 +52,35 @@ def _prepare_run_dir(run_dir: str, scenario: dict) -> str:
     return run_dir
 
 
+def _sdformat12_safe_base(base_model: str, run_dir: str) -> str:
+    """A copy of the ArduPilot base airframe that ROS 2 Humble's sdformat_urdf can parse.
+
+    Newer ardupilot_gazebo releases put `air_speed` (and similar) sensors on iris_with_standoffs.
+    Humble's robot_state_publisher parses the airframe with sdformat_urdf, which is built on
+    SDFormat 12 and aborts on sensor types it does not know ("provided sensor type is missing
+    or invalid"), so the aircraft is never spawned. A copter does not use an airspeed sensor:
+    drop the types SDFormat 12 rejects and keep everything else (meshes still resolve through
+    model:// on the Gazebo resource path).
+    """
+    src = os.path.join(base_model, "model.sdf")
+    if not os.path.isfile(src):
+        return base_model
+    with open(src, encoding="utf-8") as fh:
+        text = fh.read()
+    cleaned = re.sub(r'<sensor name="[^"]*" type="air_speed">.*?</sensor>', "", text, flags=re.S)
+    if cleaned == text:
+        return base_model
+    out = os.path.join(run_dir, "models", "iris_base_sdf12")
+    os.makedirs(out, exist_ok=True)
+    with open(os.path.join(out, "model.sdf"), "w", encoding="utf-8") as fh:
+        fh.write(cleaned)
+    cfg = os.path.join(base_model, "model.config")
+    if os.path.isfile(cfg):
+        with open(cfg, encoding="utf-8") as fh, open(os.path.join(out, "model.config"), "w", encoding="utf-8") as o:
+            o.write(fh.read())
+    return out
+
+
 def _vehicle_sdf(uav: dict, run_dir: str, base_model: str, sensors: dict | None = None) -> str:
     src = os.path.join(get_package_share_directory("uavx_gazebo"), "models", "uavx_quad", "model.sdf")
     with open(src, encoding="utf-8") as fh:
@@ -138,6 +167,7 @@ def _launch(context):
                 "cruise_alt_m": 50.0, "color": [0.45, 0.65, 0.95], "reserve": True,
             })
         base_model = practice_landing_feet(base_model, run_dir, flat_contact=flat_contacts)
+    base_model = _sdformat12_safe_base(base_model, run_dir)
     r_comm = r_comm_override()
     if r_comm is not None:
         # Every node reads R_COMM from the environment too; this records it with the run.

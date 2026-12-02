@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UAV-X Live</title>
+<style>
+  :root { --bg: #070d1a; --panel: rgba(13,22,41,0.92); --line: #22314f; --text: #e6edf7; --muted: #8796b0;
+    --relay: #4da3ff; --gcs: #39d98a; --ok: #39d98a; --bad: #ff4d5e; --warn: #ffd84d; --acc: #38e8ff; --orange: #ffa53d; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+  #top { position: absolute; left: 0; right: 0; top: 0; height: 64px; padding: 10px 18px; display: flex; gap: 14px; align-items: center; border-bottom: 1px solid var(--line); }
+  h1 { font-size: 19px; margin: 0; }
+  .badge { padding: 3px 10px; border-radius: 999px; font-size: 12.5px; font-weight: 600; border: 1px solid; white-space: nowrap; }
+  .live { color: #ff6b7a; border-color: #ff6b7a; } .live.on { background: rgba(255,77,94,0.18); }
+  .ns3 { color: var(--acc); border-color: rgba(56,232,255,0.5); }
+  .route { color: var(--ok); border-color: rgba(57,217,138,0.5); }
+  #clock { margin-left: auto; text-align: right; }
+  #clock .t { font-size: 24px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  #clock .s { color: var(--muted); font-size: 12px; }
+  #map { position: absolute; left: 0; top: 64px; width: calc(100% - 380px); height: calc(100% - 274px); display: block; }
+  #side { position: absolute; right: 0; top: 64px; width: 380px; bottom: 0; border-left: 1px solid var(--line); padding: 10px 14px; overflow-y: auto; }
+  #side h3 { margin: 12px 0 6px; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; }
+  #side h3:first-child { margin-top: 0; }
+  table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: 13px; }
+  td, th { padding: 3px 4px; border-bottom: 1px solid var(--line); text-align: left; } th { color: var(--muted); font-weight: 500; font-size: 12px; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); } .warn { color: var(--warn); } .muted { color: var(--muted); }
+  #feed div { font-size: 12.5px; border-bottom: 1px solid rgba(34,49,79,.6); padding: 2px 0; }
+  #charts { position: absolute; left: 0; right: 380px; bottom: 0; height: 210px; display: flex; gap: 10px; padding: 8px 14px; border-top: 1px solid var(--line); }
+  .chart { flex: 1; min-width: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; display: flex; flex-direction: column; }
+  .chart .ct { font-size: 12px; color: var(--muted); } .chart .ct b { color: var(--text); }
+  .chart canvas { flex: 1; width: 100%; min-height: 0; }
+  button { background: #1d3a6b; color: var(--text); border: 1px solid #3a74c4; border-radius: 8px; padding: 6px 12px; font: inherit; font-weight: 600; cursor: pointer; }
+  button.stop { background: #5a1d2a; border-color: #ff4d5e; }
+  .ctl { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .inj .row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 4px 0; font-size: 13px; }
+  .inj input[type=number] { width: 58px; background: #0b1324; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 3px 5px; }
+  .inj select { background: #0b1324; color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 3px; }
+  .inj button { padding: 4px 10px; font-size: 13px; }
+  #wait { position: absolute; left: 0; right: 380px; top: 64px; bottom: 210px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 16px; text-align: center; padding: 30px; }
+</style>
+</head>
+<body>
+<div id="top">
+  <h1>UAV-X live</h1>
+  <span class="badge live" id="liveb">● LIVE</span>
+  <span class="badge ns3">Radio: ns-3 (802.11a, NIST error model) inside Gazebo SITL</span>
+  <span class="badge route">Routing: ETX distance-vector (team stack)</span>
+  <div id="clock"><div class="t" id="t">--:--</div><div class="s" id="sub">waiting for a run</div></div>
+</div>
+<canvas id="map"></canvas>
+<div id="wait">No live data yet.<br>Start a Gazebo run on the right. The drones, the ns-3 radio links and the PoIs appear here as soon as the radio starts (about 1 minute).</div>
+<div id="charts">
+  <div class="chart"><div class="ct" id="c1t">ns-3 radio links up</div><canvas id="c1"></canvas></div>
+  <div class="chart"><div class="ct" id="c2t">mean ns-3 delivery ratio of links in range</div><canvas id="c2"></canvas></div>
+  <div class="chart"><div class="ct" id="c3t">PoI report delay to the GCS</div><canvas id="c3"></canvas></div>
+</div>
+<div id="side">
+  <h3>Gazebo SITL run</h3>
+  <div class="ctl">
+    <button onclick="start('4')">Start Level 4 (2 UAVs)</button>
+    <button onclick="start('5')">Level 5 (5 UAVs)</button>
+    <button onclick="start('gc1')">GC1 (14 UAVs)</button>
+    <label><input type="checkbox" id="gui"> show Gazebo window</label>
+    <button class="stop" onclick="stop()">Stop</button>
+  </div>
+  <div class="ctl" style="margin-top:6px">
+    <button onclick="netanim()" title="Replays the last finished Gazebo run packet by packet in ns-3 and opens ns-3's NetAnim viewer">Open last run in ns-3 NetAnim</button>
+  </div>
+  <div class="muted" style="font-size:12px;margin-top:4px">Level 4 is light. Level 5 and GC1 need a lot of memory: free C: and move the page file to D: first.</div>
+  <div id="runinfo" class="muted" style="margin-top:6px"></div>
+  <h3>Points of interest (where they are)</h3>
+  <table id="pois"><tr><td class="muted">none yet</td></tr></table>
+  <h3>Inject a disturbance (goes to Gazebo, the referee and ns-3)</h3>
+  <div class="inj">
+    <div class="row">UAV <select id="iu"></select> for <input type="number" id="idur" value="20" min="1" max="600"> s</div>
+    <div class="row">
+      <button onclick="inj({type:'uav_failure', target:v('iu')})" class="stop" title="The drone's radio dies and its motors stop: it falls">Kill UAV</button>
+      <button onclick="inj({type:'comm_outage', target:v('iu'), duration_s:+v('idur')})" title="The drone's radio goes silent for the time given">Radio outage</button>
+    </div>
+    <div class="row">Packet loss <input type="number" id="iloss" value="30" min="1" max="100">% on
+      <select id="ilt"><option value="*">all links</option></select>
+      <button onclick="inj({type:'packet_loss', target:v('ilt'), loss:v('iloss')/100, duration_s:+v('idur')})">Apply</button></div>
+    <div class="row">Bit error rate <select id="iber"><option>0.00001</option><option selected>0.0001</option><option>0.0005</option><option>0.001</option></select> on
+      <select id="ibt"><option value="*">all links</option></select>
+      <button onclick="inj({type:'ber', target:v('ibt'), ber:+v('iber'), duration_s:+v('idur')})">Apply</button></div>
+    <div class="row">Jammer at x <input type="number" id="ijx" value="80"> y <input type="number" id="ijy" value="0"> radius <input type="number" id="ijr" value="40"> m, −<input type="number" id="ijdb" value="30"> dB
+      <button onclick="inj({type:'jamming', center_m:[+v('ijx'), +v('ijy')], radius_m:+v('ijr'), attenuation_db:+v('ijdb'), duration_s:+v('idur')})">Jam</button></div>
+    <div class="row muted" style="font-size:12px">Tip: click on the map to place the jammer there.</div>
+    <div class="row"><button onclick="inj({type:'clear_impairments'})">Clear all disturbances</button> <span id="injres" class="muted"></span></div>
+  </div>
+  <h3>Disturbances in force (as ns-3 sees them)</h3>
+  <div id="dist" class="muted">none</div>
+  <h3>UAVs</h3>
+  <table id="uavs"></table>
+  <h3>Verdict</h3>
+  <div id="verdict" class="muted">running…</div>
+  <h3>What is happening</h3>
+  <div id="feed"></div>
+</div>
+<script>
+const $ = id => document.getElementById(id);
+const cv = $('map'), cx = cv.getContext('2d');
+let S = null, hist = [], lastT = -1;
+const COL = { gcs: '#39d98a' };
+const uavCol = k => ['#4da3ff', '#ffa53d', '#b07cff', '#ff6fb5', '#5ee0c8', '#ffd84d', '#9fd0ff'][(parseInt(k.replace(/\D/g, '')) || 1) % 7];
+async function poll() {
+  try { S = await (await fetch('/live/state')).json(); } catch (e) { S = null; }
+  if (S && S.ns3) {
+    const t = S.ns3.t;
+    if (t !== lastT) {
+      const links = S.ns3.links.filter(l => l[4] <= S.ns3.r_comm);
+      const up = links.filter(l => l[2] >= 0.55).length;
+      const mean = links.length ? links.reduce((a, l) => a + l[2], 0) / links.length : null;
+      if (t < lastT) hist = [];
+      hist.push([t, up, mean]); lastT = t;
+    }
+  }
+  render();
+  setTimeout(poll, 500);
+}
+function fit(pts) {
+  const W = cv.clientWidth, H = cv.clientHeight, dpr = devicePixelRatio || 1;
+  cv.width = W * dpr; cv.height = H * dpr; cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  for (const [x, y] of pts) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  if (!isFinite(x0)) { x0 = -100; x1 = 100; y0 = -100; y1 = 100; }
+  const pad = 60, s = Math.min((W - 2 * pad) / Math.max(x1 - x0, 120), (H - 2 * pad) / Math.max(y1 - y0, 120));
+  const ox = W / 2 - s * (x0 + x1) / 2, oy = H / 2 + s * (y0 + y1) / 2;
+  return lastMap = { sx: x => ox + s * x, sy: y => oy - s * y, ix: X => (X - ox) / s, iy: Y => (oy - Y) / s, s, W, H };
+}
+function render() {
+  const has = S && S.ns3;
+  $('wait').style.display = has ? 'none' : 'flex';
+  $('liveb').classList.toggle('on', !!(S && S.running));
+  $('liveb').textContent = S && S.running ? '● LIVE' : (has ? '■ finished' : '○ idle');
+  if (S) $('runinfo').textContent = (S.run ? 'Run: ' + S.run : '') + (S.ns3 ? ` · ns-3 answered ${S.ns3.queries} link queries · last update ${S.ns3_age_s} s ago` : '');
+  if (!has) { cx.clearRect(0, 0, cv.width, cv.height); return; }
+  const N = S.ns3.nodes, L = S.ns3.links, P = S.pois || {};
+  fillUavs(N);
+  const t = S.ns3.t; $('t').textContent = `T+ ${String(Math.floor(t / 60)).padStart(2, '0')}:${String(Math.floor(t % 60)).padStart(2, '0')}`;
+  $('sub').textContent = `sim time from Gazebo · R_COMM ${S.ns3.r_comm} m · ${S.ns3.model}`;
+  const pts = Object.values(N).map(p => [p[0], p[1]]).concat(Object.values(P).filter(p => p.pos).map(p => p.pos));
+  const m = fit(pts);
+  cx.clearRect(0, 0, m.W, m.H);
+  // grid 50 m
+  cx.strokeStyle = 'rgba(80,110,160,0.10)'; cx.lineWidth = 1;
+  const g = m.s * 50; for (let x = (m.sx(0) % g + g) % g; x < m.W; x += g) { cx.beginPath(); cx.moveTo(x, 0); cx.lineTo(x, m.H); cx.stroke(); }
+  for (let y = (m.sy(0) % g + g) % g; y < m.H; y += g) { cx.beginPath(); cx.moveTo(0, y); cx.lineTo(m.W, y); cx.stroke(); }
+  // range circles
+  for (const [k, p] of Object.entries(N)) { cx.beginPath(); cx.arc(m.sx(p[0]), m.sy(p[1]), m.s * S.ns3.r_comm, 0, 7); cx.fillStyle = 'rgba(111,143,208,0.04)'; cx.fill(); cx.strokeStyle = 'rgba(111,143,208,0.18)'; cx.stroke(); }
+  // jamming zones
+  const D = S.ns3.disturbances || {};
+  for (const j of (D.jamming || [])) {
+    const X = m.sx(j.center_m[0]), Y = m.sy(j.center_m[1]);
+    cx.beginPath(); cx.arc(X, Y, m.s * j.radius_m, 0, 7); cx.fillStyle = 'rgba(190,60,230,0.15)'; cx.fill();
+    cx.strokeStyle = 'rgba(190,60,230,0.8)'; cx.setLineDash([6, 4]); cx.stroke(); cx.setLineDash([]);
+    cx.fillStyle = '#e0a8ff'; cx.font = '600 12px Segoe UI'; cx.fillText(`JAMMER −${j.attenuation_db} dB`, X - 40, Y - m.s * j.radius_m - 6);
+  }
+  // links coloured by what ns-3 delivers (channel x disturbances)
+  for (const [a, b, pdr, snr, d, dlv0, lab] of L) {
+    if (!N[a] || !N[b] || d > S.ns3.r_comm) continue;
+    const dlv = dlv0 == null ? pdr : dlv0;
+    const r = Math.round(255 * (1 - dlv)), gg = Math.round(200 * dlv + 30);
+    cx.strokeStyle = lab ? 'rgba(190,60,230,0.95)' : `rgba(${r},${gg},90,${dlv >= 0.55 ? 0.9 : 0.35})`;
+    cx.lineWidth = dlv >= 0.55 ? 4 : 2; cx.setLineDash(dlv >= 0.55 ? [] : [5, 5]);
+    cx.beginPath(); cx.moveTo(m.sx(N[a][0]), m.sy(N[a][1])); cx.lineTo(m.sx(N[b][0]), m.sy(N[b][1])); cx.stroke(); cx.setLineDash([]);
+    const mx = (m.sx(N[a][0]) + m.sx(N[b][0])) / 2, my = (m.sy(N[a][1]) + m.sy(N[b][1])) / 2;
+    cx.fillStyle = lab ? '#e0a8ff' : '#c8d4ea'; cx.font = '11px Segoe UI';
+    cx.fillText(`${Math.round(d)} m · ${(dlv * 100).toFixed(0)}% · ${snr.toFixed(0)} dB${lab ? ' · ' + lab.toUpperCase() : ''}`, mx + 4, my - 4);
+  }
+  // PoIs
+  for (const [name, p] of Object.entries(P)) {
+    if (!p.pos) continue;
+    const X = m.sx(p.pos[0]), Y = m.sy(p.pos[1]);
+    const col = p.status === 'reported' ? '#39d98a' : p.status === 'detected' ? '#ffd84d' : '#c9b36a';
+    cx.save(); cx.translate(X, Y); cx.rotate(Math.PI / 4); cx.fillStyle = col + (p.status === 'reported' ? 'ff' : '66'); cx.strokeStyle = col; cx.lineWidth = 2;
+    cx.fillRect(-8, -8, 16, 16); cx.strokeRect(-8, -8, 16, 16); cx.restore();
+    if (p.status !== 'reported') { const ph = (performance.now() / 700) % 1; cx.globalAlpha = 1 - ph; cx.strokeStyle = col; cx.beginPath(); cx.arc(X, Y, 12 + 14 * ph, 0, 7); cx.stroke(); cx.globalAlpha = 1; }
+    cx.fillStyle = '#fff'; cx.font = '600 13px Segoe UI'; cx.fillText(`${name} (${Math.round(p.pos[0])}, ${Math.round(p.pos[1])})`, X + 12, Y - 10);
+  }
+  // nodes
+  for (const [k, p] of Object.entries(N)) {
+    const X = m.sx(p[0]), Y = m.sy(p[1]);
+    const dead = (D.failed || []).includes(k), out = (D.outage || []).includes(k);
+    cx.fillStyle = dead ? '#ff4d5e' : out ? '#777' : k === 'gcs' ? COL.gcs : uavCol(k); cx.strokeStyle = '#0b1324'; cx.lineWidth = 2;
+    if (k === 'gcs') { cx.fillRect(X - 10, Y - 10, 20, 20); cx.strokeRect(X - 10, Y - 10, 20, 20); }
+    else { cx.beginPath(); cx.arc(X, Y, 9, 0, 7); cx.fill(); cx.stroke(); }
+    const st = (S.uav_states || {})[k];
+    const lbl = (k === 'gcs' ? 'GCS' : `${k} · ${Math.round(p[2])} m up${st ? ' · ' + st : ''}`) + (dead ? ' · FAILED' : out ? ' · RADIO OUTAGE' : '');
+    cx.font = '600 12px Segoe UI'; cx.lineWidth = 4; cx.strokeStyle = '#070d1a'; cx.strokeText(lbl, X + 12, Y + 16); cx.fillStyle = '#fff'; cx.fillText(lbl, X + 12, Y + 16);
+  }
+  // side tables
+  const rows = Object.entries(P).map(([n, p]) => `<tr><td><b>${n}</b></td><td>${p.pos ? `(${Math.round(p.pos[0])}, ${Math.round(p.pos[1])}) m` : '-'}</td>
+    <td class="${p.status === 'reported' ? 'ok' : p.status === 'detected' ? 'warn' : 'muted'}">${p.status || '-'}</td><td>${p.by || ''}</td>
+    <td>${p.latency_s != null ? (p.latency_s * 1000).toFixed(0) + ' ms, ' + p.hops + ' hop' + (p.hops > 1 ? 's' : '') : ''}</td></tr>`).join('');
+  $('pois').innerHTML = rows ? '<tr><th>PoI</th><th>position (x, y)</th><th>status</th><th>found by</th><th>report</th></tr>' + rows : '<tr><td class="muted">none yet</td></tr>';
+  $('uavs').innerHTML = Object.entries(N).filter(([k]) => k !== 'gcs').map(([k, p]) => `<tr><td style="color:${uavCol(k)}"><b>${k}</b></td><td>(${Math.round(p[0])}, ${Math.round(p[1])}, ${Math.round(p[2])})</td><td>${(S.uav_states || {})[k] || ''}</td></tr>`).join('');
+  const dl = [];
+  for (const n of (D.failed || [])) dl.push(`<span class="bad">UAV failure: ${n}</span>`);
+  for (const n of (D.outage || [])) if (!(D.failed || []).includes(n)) dl.push(`<span class="warn">comm outage: ${n}</span>`);
+  for (const [n, v] of Object.entries(D.packet_loss || {})) dl.push(`packet loss ${(v * 100).toFixed(0)}% on ${n === '*' ? 'all links' : n}`);
+  for (const [n, v] of Object.entries(D.ber || {})) dl.push(`bit error rate ${v} on ${n === '*' ? 'all links' : n}`);
+  for (const j of (D.jamming || [])) dl.push(`<span style="color:#e0a8ff">jamming −${j.attenuation_db} dB, ${j.radius_m} m around (${j.center_m[0]}, ${j.center_m[1]})</span>`);
+  $('dist').innerHTML = dl.length ? dl.join('<br>') : '<span class="muted">none (inject them from the Gazebo control panel)</span>';
+  $('feed').innerHTML = (S.feed || []).slice().reverse().map(e => `<div><span class="muted">${(e.t ?? 0).toFixed ? e.t.toFixed(1) : e.t} s</span> ${e.text}</div>`).join('');
+  if (S.verdict) $('verdict').innerHTML = `<b class="${S.verdict.pass ? 'ok' : 'bad'}">${S.verdict.pass ? 'PASS' : 'FAIL'}</b><br>` + S.verdict.results.map(c => `<span class="${c.pass ? 'ok' : 'bad'}">${c.pass ? '✓' : '✗'}</span> ${c.check}: ${c.value}`).join('<br>');
+  else $('verdict').textContent = S.running ? 'running…' : '-';
+  charts();
+}
+function chart(id, pts, ymax, col, fmt) {
+  const c = $(id), dpr = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight; c.width = W * dpr; c.height = H * dpr;
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  if (!pts.length) return;
+  const t0 = pts[0][0], t1 = Math.max(pts[pts.length - 1][0], t0 + 10), x = t => 30 + (W - 34) * (t - t0) / (t1 - t0), y = v => H - 14 - (H - 20) * v / ymax;
+  g.strokeStyle = 'rgba(120,140,180,0.3)'; g.fillStyle = '#8796b0'; g.font = '10px Segoe UI';
+  for (const v of [0, ymax / 2, ymax]) { g.beginPath(); g.moveTo(30, y(v)); g.lineTo(W, y(v)); g.stroke(); g.fillText(fmt(v), 0, y(v) + 3); }
+  g.fillText(Math.round(t0) + ' s', 30, H - 2); g.fillText(Math.round(t1) + ' s', W - 34, H - 2);
+  g.strokeStyle = col; g.lineWidth = 2; g.beginPath(); let pen = false;
+  for (const [t, v] of pts) { if (v == null) { pen = false; continue; } pen ? g.lineTo(x(t), y(v)) : g.moveTo(x(t), y(v)); pen = true; } g.stroke();
+}
+function charts() {
+  const last = hist[hist.length - 1] || [0, 0, null];
+  $('c1t').innerHTML = `ns-3 radio links up (delivery ≥ 55%) · <b>${last[1]}</b>`;
+  $('c2t').innerHTML = `mean ns-3 delivery ratio of links in range · <b>${last[2] == null ? '-' : (last[2] * 100).toFixed(0) + '%'}</b>`;
+  chart('c1', hist.map(h => [h[0], h[1]]), Math.max(3, ...hist.map(h => h[1])), '#38e8ff', v => v.toFixed(0));
+  chart('c2', hist.map(h => [h[0], h[2] == null ? null : h[2] * 100]), 100, '#39d98a', v => v.toFixed(0) + '%');
+  // report delays as bars
+  const P = Object.entries((S && S.pois) || {}).filter(([, p]) => p.latency_s != null);
+  $('c3t').innerHTML = `PoI report delay to the GCS · <b>${P.length}</b> delivered`;
+  const c = $('c3'), dpr = devicePixelRatio || 1, W = c.clientWidth, H = c.clientHeight; c.width = W * dpr; c.height = H * dpr;
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const mx = Math.max(0.1, ...P.map(([, p]) => p.latency_s)); const bw = Math.min(60, (W - 40) / Math.max(P.length, 1) - 10);
+  P.forEach(([n, p], i) => { const h = (H - 34) * p.latency_s / mx, X = 30 + i * (bw + 10); g.fillStyle = p.latency_s <= 10 ? '#39d98a' : '#ff4d5e'; g.fillRect(X, H - 18 - h, bw, h);
+    g.fillStyle = '#e6edf7'; g.font = '11px Segoe UI'; g.fillText(n, X, H - 4); g.fillText((p.latency_s * 1000).toFixed(0) + ' ms', X, H - 22 - h); });
+}
+async function start(level) { const r = await (await fetch('/gazebo/start', { method: 'POST', body: JSON.stringify({ level, gui: $('gui').checked }) })).json(); hist = []; lastT = -1; $('runinfo').textContent = r.ok ? 'Starting Gazebo SITL with the ns-3 radio… (about a minute until the drones appear)' : r.error; }
+async function netanim() {
+  $('runinfo').textContent = 'Replaying the last finished run in ns-3 and opening NetAnim… (up to a minute the first time)';
+  const r = await (await fetch('/gazebo/netanim', { method: 'POST', body: '{}' })).json();
+  $('runinfo').innerHTML = r.ok ? `NetAnim opened for ${r.run}. Also: <a style="color:#38e8ff" href="${r.player}" target="_blank">ns-3 replay player</a>` : r.error;
+}
+const v = id => $(id).value;
+async function inj(body) {
+  $('injres').textContent = 'sending…';
+  try {
+    const r = await (await fetch('/inject', { method: 'POST', body: JSON.stringify(body) })).json();
+    $('injres').innerHTML = r.ok ? `<span class="ok">✓ ${body.type.replace('_', ' ')} injected</span>` : `<span class="bad">${r.error || 'refused'}</span>`;
+  } catch (e) { $('injres').innerHTML = '<span class="bad">Lab server not reachable</span>'; }
+}
+let lastMap = null;
+cv.addEventListener('click', ev => {
+  if (!lastMap) return;
+  const r = cv.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+  $('ijx').value = Math.round(lastMap.ix(x)); $('ijy').value = Math.round(lastMap.iy(y));
+});
+function fillUavs(N) {
+  const ids = Object.keys(N || {}).filter(k => k !== 'gcs').sort();
+  const key = ids.join(',');
+  if ($('iu').dataset.k === key) return;
+  $('iu').dataset.k = key;
+  $('iu').innerHTML = ids.map(k => `<option>${k}</option>`).join('');
+  for (const s of ['ilt', 'ibt']) $(s).innerHTML = '<option value="*">all links</option>' + ids.map(k => `<option>${k}</option>`).join('');
+}
+async function stop() { await fetch('/gazebo/stop', { method: 'POST', body: '{}' }); }
+addEventListener('resize', render);
+poll();
+</script>
+</body>
+</html>

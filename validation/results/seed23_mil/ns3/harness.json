@@ -1,0 +1,23 @@
+{
+  "harness": "model-in-the-loop (real uavx_swarm nodes, kinematic aircraft)",
+  "label": "ns3_seed23",
+  "package": "/home/user/work/ros2/src/uavx_swarm",
+  "git_head": "13e2c7bb9d565fab69a37ee94d8e77e78a2b8d9d",
+  "seed": 23,
+  "scenario": "gc1",
+  "fleet": 14,
+  "r_comm_m": 100.0,
+  "spare": false,
+  "creep": "pads",
+  "disturbances": [],
+  "sim_s": 2441.5,
+  "wall_s": 113.2,
+  "not_modelled": [
+    "rotor and attitude dynamics",
+    "EKF noise",
+    "wind",
+    "contact",
+    "camera imagery (truth footprint instead)",
+    "real-time factor"
+  ]
+}

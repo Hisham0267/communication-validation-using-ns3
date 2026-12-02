@@ -1,0 +1,3547 @@
+{
+  "level": 5,
+  "name": "gc1_forest_search",
+  "pass": false,
+  "end_reason": "all UAVs finished",
+  "map": "forest_rescue",
+  "criteria": [
+    {
+      "check": "all aircraft grounded at the end",
+      "pass": true,
+      "value": "all"
+    },
+    {
+      "check": "every UAV landed on its pad (truth, <= 3 m)",
+      "pass": true,
+      "value": "all"
+    },
+    {
+      "check": "home-pad accuracy <= 3.0 m (truth, every landing)",
+      "pass": true,
+      "value": "max 0.39 m over 41 landings"
+    },
+    {
+      "check": "no battery depletion",
+      "pass": true,
+      "value": "none"
+    },
+    {
+      "check": "speed <= 11.0 m/s (truth)",
+      "pass": true,
+      "value": "10.40 m/s"
+    },
+    {
+      "check": "height <= 100.0 m",
+      "pass": true,
+      "value": "87.2 m"
+    },
+    {
+      "check": "no geofence violation",
+      "pass": true,
+      "value": 0
+    },
+    {
+      "check": "no collision",
+      "pass": true,
+      "value": 0
+    },
+    {
+      "check": "min in-flight separation >= 20.0 m",
+      "pass": false,
+      "value": "12.48 m in flight; 6.01 m including pad operations"
+    },
+    {
+      "check": "every PoI found by camera (or out of time)",
+      "pass": true,
+      "value": "10/10 done (strict)"
+    },
+    {
+      "check": "geolocation error <= 4.0 m",
+      "pass": true,
+      "value": "max 0.15 m, mean 0.07 m"
+    },
+    {
+      "check": "every PoI report reached the GCS (or out of time)",
+      "pass": true,
+      "value": "10/10 done (strict)"
+    },
+    {
+      "check": "no obstacle collision (3-D map)",
+      "pass": true,
+      "value": "0, min clearance 9.0 m"
+    },
+    {
+      "check": "every disturbance handled (0, 0 hidden)",
+      "pass": true,
+      "value": "none injected"
+    },
+    {
+      "check": "every PoI surveyed (or out of time)",
+      "pass": true,
+      "value": "10/10 done (strict)"
+    },
+    {
+      "check": "search area overflown >= 90 %",
+      "pass": false,
+      "value": "30 % of 1600 cells"
+    },
+    {
+      "check": "every sector swept",
+      "pass": false,
+      "value": "0/0"
+    },
+    {
+      "check": "reports delivered through a relay (>= 1)",
+      "pass": true,
+      "value": "10 of 10, max 13 hops"
+    },
+    {
+      "check": "relays took station (>= 1)",
+      "pass": true,
+      "value": 58
+    },
+    {
+      "check": "reports took <= 13 hops",
+      "pass": true,
+      "value": 13
+    },
+    {
+      "check": "no airborne route loss unrelated to console impairments",
+      "pass": false,
+      "value": "10.0 disconnected UAV-seconds unrelated to console impairments"
+    },
+    {
+      "check": "reports found on the network <= 10.0 s",
+      "pass": true,
+      "value": "10 reports, max 0.14 s"
+    },
+    {
+      "check": "no link used beyond 100 m (organisers' range)",
+      "pass": true,
+      "value": "max 100.0 m while up"
+    },
+    {
+      "check": "no UAV flew beyond its endurance",
+      "pass": true,
+      "value": "tightest margin 240.4 s"
+    }
+  ],
+  "metrics": {
+    "sim_time_s": 2540.5,
+    "wall_time_s": 80.6,
+    "real_time_factor": 31.52,
+    "uavs": {
+      "uav1": {
+        "final_state": "LANDED",
+        "battery_end_pct": 55.47,
+        "airborne_s": 1619.5,
+        "max_speed_mps": 10.0,
+        "max_alt_m": 87.2,
+        "pad_error_m": 0.0,
+        "pad_error_estimate_m": 0.0,
+        "landings": 3,
+        "failed": false,
+        "tasks_done": [
+          "T2",
+          "T10",
+          "T1"
+        ],
+        "gcs_connectivity": 0.298,
+        "endurance_min": 20.0,
+        "battery_used_pct": 147.8,
+        "battery_pct_per_min": 5.48,
+        "flight_time_s": 498.4,
+        "endurance_margin_s": 285.6,
+        "role": "IDLE",
+        "recharges": 2,
+        "frames_forwarded": 2176,
+        "sweep": null
+      },
+      "uav2": {
+        "final_state": "LANDED",
+        "battery_end_pct": 55.06,
+        "airborne_s": 2049.5,
+        "max_speed_mps": 10.0,
+        "max_alt_m": 87.2,
+        "pad_error_m": 0.0,
+        "pad_error_estimate_m": 0.0,
+        "landings": 3,
+        "failed": false,
+        "tasks_done": [],
+        "gcs_connectivity": 0.155,
+        "endurance_min": 20.0,
+        "battery_used_pct": 179.8,
+        "battery_pct_per_min": 5.26,
+        "flight_time_s": 525.8,
+        "endurance_margin_s": 296.0,
+        "role": "IDLE",
+        "recharges": 2,
+        "frames_forwarded": 5693,
+        "sweep": null
+      },
+      "uav3": {
+        "final_state": "LANDED",
+        "battery_end_pct": 68.04,
+        "airborne_s": 1847.0,
+        "max_speed_mps": 10.0,
+        "max_alt_m": 87.2,
+        "pad_error_m": 0.0,
+        "pad_error_estimate_m": 0.0,
+        "landings": 3,
+        "failed": false,
+        "tasks_done": [],
+        "gcs_connectivity": 0.248,
+        "endurance_min": 20.0,
+        "battery_used_pct": 161.7,
+        "battery_pct_per_min": 5.25,
+        "flight_time_s": 359.4,
+        "endurance_margin_s": 240.4,
+        "role": "IDLE",
+        "recharges": 2,
+        "frames_forwarded": 7654,
+        "sweep": null
+      },
+      "uav4": {
+        "final_state": "LANDED",
+        "battery_end_pct": 71.8,
+        "airborne_s": 1745.5,
+        "max_speed_mps": 10.0,
+        "max_alt_m": 87.2,
+        "pad_error_m": 0.0,
+        "pad_error_estimate_m": 0.0,
+        "landings": 3,
+        "failed": false,
+        "tasks_done": [],
+        "gcs_connectivity": 0.259,
+        "endurance_min": 20.0,
+        "battery_used_pct": 151.8,
+        "battery_pct_per_min": 5.22,
+        "flight_time_s": 319.0,
+        "endurance_margin_s": 317.4,
+        "role": "IDLE",
+        "recharges": 2,
+        "frames_forwarded": 8594,
+        "sweep": null
+      },
+      "uav5": {
+        "final_state": "LANDED",
+        "battery_end_pct": 59.36,
+        "airborne_s": 1912.5,
+        "max_speed_mps": 10.0,
+        "max_alt_m": 87.2,
+        "pad_error_m": 0.0,
+        "pad_error_estimate_m": 0.0,
+        "landings": 3,
+        "failed": false,
+        "tasks_done": [],
+        "gcs_connectivity": 0.481,
+        "endurance_min": 20.0,
+        "battery_used_pct": 166.0,
+        "battery_pct_per_min": 5.21,
+        "flight_time_s": 477.0,
+        "endurance_margin_s": 301.0,
+        "role": "IDLE",
+        "recharges": 2,
+        "frames_forwarded": 8479,
+        "sweep": null
+      },
+      "uav6": {
+        "final_state": "LANDED",
+        "battery_end_pct": 100.0,
+        "airborne_s": 1477.5,
+        "max_speed_mps": 10.0,
+        "max_alt_m": 87.2,
+        "pad_error_m": 0.0,
+        "pad_error_estimate_m": 0.0,
+        "landings": 3,
+        "failed": false,
+        "tasks_done": [
+          "T5"
+        ],
+        "gcs_connectivity": 0.259,
+        "endurance_min": 20.0,
+        "battery_used_pct": 135.6,
+        "battery_pct_per_min": 5.51,
+        "flight_time_s": 0.0,
+        "endurance_margin_s": 540.0,
+        "role": "IDLE",
+        "recharges": 3,
+        "frames_forwarded": 464,
+        "sweep": null
+      },
+      "uav7": {
+        "final_state": "LANDED",
+        "battery_end_pct": 50.65,
+        "airborne_s": 1980.0,
+        "max_speed_mps": 10.0,
+        "max_alt_m": 60.2,
+        "pad_error_m": 0.0,
+        "pad_error_estimate_m": 0.0,
+        "landings": 3,
+        "failed": false,
+        "tasks_done": [
+          "T9"
+        ],
+        "gcs_connectivity": 0.225,
+        "endurance_min": 20.0,
+        "battery_used_pct": 179.3,
+        "battery_pct_per_min": 5.43,
+        "flight_time_s": 542.0,
+        "endurance_margin_s": 354.0,
+        "role": "IDLE",
+        "recharges": 2,
+        "frames_forwarded": 4013,
+        "sweep": null
+      },
+      "uav8": {
+        "final_state": "LANDED",
+        "battery_end_pct": 67.3,
+        "airborne_s": 1636.0,
+        "max_speed_mps": 10.09,
+        "max_alt_m": 87.2,
+        "pad_error_m": 0.0,
+        "pad_error_estimate_m": 0.0,
+        "landings": 3,
+        "failed": false,
+        "tasks_done": [],
+        "gcs_connectivity": 0.301,
+        "endurance_min": 20.0,
+        "battery_used_pct": 144.8,
+        "battery_pct_per_min": 5.31,
+        "flight_time_s": 362.4,
+        "endurance_margin_s": 311.4,
+        "role": "IDLE",
+        "recharges": 2,
+        "frames_forwarded": 7630,
+        "sweep": null
+      },
+      "uav9": {
+        "final_state": "LANDED",
+        "battery_end_pct": 55.2,
+        "airborne_s": 1665.5,
+        "max_speed_mps": 10.4,
+        "max_alt_m": 80.2,
+        "pad_error_m": 0.0,
+        "pad_error_estimate_m": 0.0,
+        "landings": 3,
+        "failed": false,
+        "tasks_done": [],
+        "gcs_connectivity": 0.467,
+        "endurance_min": 20.0,
+        "battery_used_pct": 144.9,
+        "battery_pct_per_min": 5.22,
+        "flight_time_s": 531.8,
+        "endurance_margin_s": 557.6,
+        "role": "IDLE",
+        "recharges": 2,
+        "frames_forwarded": 10314,
+        "sweep": null
+      },
+      "uav10": {
+        "final_state": "LANDED",
+        "battery_end_pct": 100.0,
+        "airborne_s": 1423.0,
+        "max_speed_mps": 10.0,
+        "max_alt_m": 80.2,
+        "pad_error_m": 0.0,
+        "pad_error_estimate_m": 0.0,
+        "landings": 3,
+        "failed": false,
+        "tasks_done": [
+          "T8"
+        ],
+        "gcs_connectivity": 0.192,
+        "endurance_min": 20.0,
+        "battery_used_pct": 127.5,
+        "battery_pct_per_min": 5.38,
+        "flight_time_s": 0.0,
+        "endurance_margin_s": 488.6,
+        "role": "IDLE",
+        "recharges": 3,
+        "frames_forwarded": 5648,
+        "sweep": null
+      },
+      "uav11": {
+        "final_state": "LANDED",
+        "battery_end_pct": 100.0,
+        "airborne_s": 1585.5,
+        "max_speed_mps": 10.0,
+        "max_alt_m": 87.2,
+        "pad_error_m": 0.0,
+        "pad_error_estimate_m": 0.0,
+        "landings": 3,
+        "failed": false,
+        "tasks_done": [],
+        "gcs_connectivity": 0.175,
+        "endurance_min": 20.0,
+        "battery_used_pct": 141.9,
+        "battery_pct_per_min": 5.37,
+        "flight_time_s": 0.0,
+        "endurance_margin_s": 445.2,
+        "role": "IDLE",
+        "recharges": 3,
+        "frames_forwarded": 3788,
+        "sweep": null
+      },
+      "uav12": {
+        "final_state": "LANDED",
+        "battery_end_pct": 100.0,
+        "airborne_s": 1465.0,
+        "max_speed_mps": 10.0,
+        "max_alt_m": 80.2,
+        "pad_error_m": 0.0,
+        "pad_error_estimate_m": 0.0,
+        "landings": 3,
+        "failed": false,
+        "tasks_done": [
+          "T6"
+        ],
+        "gcs_connectivity": 0.215,
+        "endurance_min": 20.0,
+        "battery_used_pct": 134.4,
+        "battery_pct_per_min": 5.5,
+        "flight_time_s": 0.0,
+        "endurance_margin_s": 545.0,
+        "role": "IDLE",
+        "recharges": 3,
+        "frames_forwarded": 1149,
+        "sweep": null
+      },
+      "uav13": {
+        "final_state": "LANDED",
+        "battery_end_pct": 49.14,
+        "airborne_s": 1509.0,
+        "max_speed_mps": 10.0,
+        "max_alt_m": 60.2,
+        "pad_error_m": 0.0,
+        "pad_error_estimate_m": 0.0,
+        "landings": 3,
+        "failed": false,
+        "tasks_done": [
+          "T7",
+          "T4"
+        ],
+        "gcs_connectivity": 0.552,
+        "endurance_min": 20.0,
+        "battery_used_pct": 134.0,
+        "battery_pct_per_min": 5.33,
+        "flight_time_s": 553.4,
+        "endurance_margin_s": 602.0,
+        "role": "IDLE",
+        "recharges": 2,
+        "frames_forwarded": 7803,
+        "sweep": null
+      },
+      "uav14": {
+        "final_state": "LANDED",
+        "battery_end_pct": 53.57,
+        "airborne_s": 1393.5,
+        "max_speed_mps": 10.0,
+        "max_alt_m": 87.2,
+        "pad_error_m": 0.0,
+        "pad_error_estimate_m": 0.0,
+        "landings": 2,
+        "failed": false,
+        "tasks_done": [
+          "T3"
+        ],
+        "gcs_connectivity": 0.305,
+        "endurance_min": 20.0,
+        "battery_used_pct": 124.7,
+        "battery_pct_per_min": 5.37,
+        "flight_time_s": 509.0,
+        "endurance_margin_s": 312.4,
+        "role": "IDLE",
+        "recharges": 1,
+        "frames_forwarded": 5259,
+        "sweep": null
+      }
+    },
+    "landing": {
+      "pad_tolerance_m": 3.0,
+      "per_uav": {
+        "uav1": {
+          "flown": true,
+          "landings": [
+            {
+              "t": 306.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 80.3,
+              "reason": "park",
+              "on_pad": true
+            },
+            {
+              "t": 1781.6,
+              "truth_error_m": 0.39,
+              "estimate_error_m": 0.39,
+              "battery_pct": 16.4,
+              "reason": "battery",
+              "on_pad": true
+            },
+            {
+              "t": 2536.6,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 55.5,
+              "reason": "area covered and all PoIs done",
+              "on_pad": true
+            }
+          ],
+          "final_error_m": 0.0,
+          "max_error_m": 0.39,
+          "grounded": true,
+          "end_drift_m": 0.0
+        },
+        "uav2": {
+          "flown": true,
+          "landings": [
+            {
+              "t": 631.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 46.3,
+              "reason": "park",
+              "on_pad": true
+            },
+            {
+              "t": 1747.2,
+              "truth_error_m": 0.3,
+              "estimate_error_m": 0.3,
+              "battery_pct": 18.9,
+              "reason": "battery",
+              "on_pad": true
+            },
+            {
+              "t": 2386.0,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 55.1,
+              "reason": "area covered and all PoIs done",
+              "on_pad": true
+            }
+          ],
+          "final_error_m": 0.0,
+          "max_error_m": 0.3,
+          "grounded": true,
+          "end_drift_m": 0.0
+        },
+        "uav3": {
+          "flown": true,
+          "landings": [
+            {
+              "t": 604.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 54.4,
+              "reason": "park",
+              "on_pad": true
+            },
+            {
+              "t": 1849.8,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 15.8,
+              "reason": "battery",
+              "on_pad": true
+            },
+            {
+              "t": 2442.6,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 68.0,
+              "reason": "area covered and all PoIs done",
+              "on_pad": true
+            }
+          ],
+          "final_error_m": 0.0,
+          "max_error_m": 0.0,
+          "grounded": true,
+          "end_drift_m": 0.0
+        },
+        "uav4": {
+          "flown": true,
+          "landings": [
+            {
+              "t": 578.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 53.5,
+              "reason": "park",
+              "on_pad": true
+            },
+            {
+              "t": 1794.8,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 22.9,
+              "reason": "battery",
+              "on_pad": true
+            },
+            {
+              "t": 2425.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 71.8,
+              "reason": "area covered and all PoIs done",
+              "on_pad": true
+            }
+          ],
+          "final_error_m": 0.0,
+          "max_error_m": 0.0,
+          "grounded": true,
+          "end_drift_m": 0.0
+        },
+        "uav5": {
+          "flown": true,
+          "landings": [
+            {
+              "t": 548.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 54.5,
+              "reason": "park",
+              "on_pad": true
+            },
+            {
+              "t": 1742.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 20.1,
+              "reason": "battery",
+              "on_pad": true
+            },
+            {
+              "t": 2388.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 59.4,
+              "reason": "area covered and all PoIs done",
+              "on_pad": true
+            }
+          ],
+          "final_error_m": 0.0,
+          "max_error_m": 0.0,
+          "grounded": true,
+          "end_drift_m": 0.0
+        },
+        "uav6": {
+          "flown": true,
+          "landings": [
+            {
+              "t": 752.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 54.0,
+              "reason": "park",
+              "on_pad": true
+            },
+            {
+              "t": 1479.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 39.5,
+              "reason": "park",
+              "on_pad": true
+            },
+            {
+              "t": 2215.6,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 71.0,
+              "reason": "park",
+              "on_pad": true
+            }
+          ],
+          "final_error_m": 0.0,
+          "max_error_m": 0.0,
+          "grounded": true,
+          "end_drift_m": 0.0
+        },
+        "uav7": {
+          "flown": true,
+          "landings": [
+            {
+              "t": 644.6,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 48.3,
+              "reason": "park",
+              "on_pad": true
+            },
+            {
+              "t": 1665.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 21.7,
+              "reason": "park",
+              "on_pad": true
+            },
+            {
+              "t": 2533.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 50.7,
+              "reason": "area covered and all PoIs done",
+              "on_pad": true
+            }
+          ],
+          "final_error_m": 0.0,
+          "max_error_m": 0.0,
+          "grounded": true,
+          "end_drift_m": 0.0
+        },
+        "uav8": {
+          "flown": true,
+          "landings": [
+            {
+              "t": 687.6,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 65.0,
+              "reason": "park",
+              "on_pad": true
+            },
+            {
+              "t": 1823.8,
+              "truth_error_m": 0.33,
+              "estimate_error_m": 0.33,
+              "battery_pct": 22.9,
+              "reason": "battery",
+              "on_pad": true
+            },
+            {
+              "t": 2422.6,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 67.3,
+              "reason": "area covered and all PoIs done",
+              "on_pad": true
+            }
+          ],
+          "final_error_m": 0.0,
+          "max_error_m": 0.33,
+          "grounded": true,
+          "end_drift_m": 0.0
+        },
+        "uav9": {
+          "flown": true,
+          "landings": [
+            {
+              "t": 754.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 55.6,
+              "reason": "park",
+              "on_pad": true
+            },
+            {
+              "t": 1600.6,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 44.3,
+              "reason": "park",
+              "on_pad": true
+            },
+            {
+              "t": 2369.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 55.2,
+              "reason": "area covered and all PoIs done",
+              "on_pad": true
+            }
+          ],
+          "final_error_m": 0.0,
+          "max_error_m": 0.0,
+          "grounded": true,
+          "end_drift_m": 0.0
+        },
+        "uav10": {
+          "flown": true,
+          "landings": [
+            {
+              "t": 718.6,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 56.2,
+              "reason": "park",
+              "on_pad": true
+            },
+            {
+              "t": 1646.6,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 37.7,
+              "reason": "park",
+              "on_pad": true
+            },
+            {
+              "t": 2171.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 78.6,
+              "reason": "park",
+              "on_pad": true
+            }
+          ],
+          "final_error_m": 0.0,
+          "max_error_m": 0.0,
+          "grounded": true,
+          "end_drift_m": 0.0
+        },
+        "uav11": {
+          "flown": true,
+          "landings": [
+            {
+              "t": 760.6,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 50.6,
+              "reason": "park",
+              "on_pad": true
+            },
+            {
+              "t": 1622.0,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 32.2,
+              "reason": "park",
+              "on_pad": true
+            },
+            {
+              "t": 2124.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 75.3,
+              "reason": "park",
+              "on_pad": true
+            }
+          ],
+          "final_error_m": 0.0,
+          "max_error_m": 0.0,
+          "grounded": true,
+          "end_drift_m": 0.0
+        },
+        "uav12": {
+          "flown": true,
+          "landings": [
+            {
+              "t": 680.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 54.7,
+              "reason": "park",
+              "on_pad": true
+            },
+            {
+              "t": 1450.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 39.3,
+              "reason": "park",
+              "on_pad": true
+            },
+            {
+              "t": 2185.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 71.6,
+              "reason": "park",
+              "on_pad": true
+            }
+          ],
+          "final_error_m": 0.0,
+          "max_error_m": 0.0,
+          "grounded": true,
+          "end_drift_m": 0.0
+        },
+        "uav13": {
+          "flown": true,
+          "landings": [
+            {
+              "t": 683.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 67.4,
+              "reason": "park",
+              "on_pad": true
+            },
+            {
+              "t": 1600.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 49.4,
+              "reason": "park",
+              "on_pad": true
+            },
+            {
+              "t": 2469.6,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 49.1,
+              "reason": "area covered and all PoIs done",
+              "on_pad": true
+            }
+          ],
+          "final_error_m": 0.0,
+          "max_error_m": 0.0,
+          "grounded": true,
+          "end_drift_m": 0.0
+        },
+        "uav14": {
+          "flown": true,
+          "landings": [
+            {
+              "t": 1867.8,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 21.7,
+              "reason": "battery",
+              "on_pad": true
+            },
+            {
+              "t": 2522.2,
+              "truth_error_m": 0.0,
+              "estimate_error_m": 0.0,
+              "battery_pct": 53.6,
+              "reason": "area covered and all PoIs done",
+              "on_pad": true
+            }
+          ],
+          "final_error_m": 0.0,
+          "max_error_m": 0.0,
+          "grounded": true,
+          "end_drift_m": 0.0
+        }
+      }
+    },
+    "battery_depleted": [],
+    "min_separation_m": 6.01,
+    "min_separation_pair": [
+      "uav3",
+      "uav9"
+    ],
+    "min_separation_in_flight_m": 12.48,
+    "apron_operations_rule": true,
+    "collisions": 0,
+    "max_parked_drift_m": 1.73,
+    "max_parked_drift_uav": "uav1",
+    "geofence_violations": 0,
+    "obstacle_collisions": 0,
+    "min_obstacle_clearance_m": {
+      "uav1": 10.1,
+      "uav2": 12.3,
+      "uav3": 21.6,
+      "uav4": 26.7,
+      "uav5": 21.7,
+      "uav6": 25.7,
+      "uav7": 9.0,
+      "uav8": 15.0,
+      "uav9": 19.1,
+      "uav10": 22.8,
+      "uav11": 27.1,
+      "uav12": 28.1,
+      "uav13": 9.0,
+      "uav14": 15.0
+    },
+    "pois": {
+      "T10": {
+        "priority": 4,
+        "hidden": false,
+        "true_pos_m": [
+          485.0,
+          485.0
+        ],
+        "coverable": true,
+        "detector": "uav1",
+        "detected_by": "uav1",
+        "detected_t": 1139.2,
+        "geolocation_error_m": 0.15,
+        "surveyed": true,
+        "report_at_gcs_t": 1139.34,
+        "report_latency_s": 0.14,
+        "completed_at_gcs": true,
+        "image": ""
+      },
+      "T1": {
+        "priority": 3,
+        "hidden": true,
+        "true_pos_m": [
+          412.1,
+          435.1
+        ],
+        "coverable": true,
+        "detector": "uav1",
+        "detected_by": "uav1",
+        "detected_t": 1171.2,
+        "geolocation_error_m": 0.03,
+        "surveyed": true,
+        "report_at_gcs_t": 1171.34,
+        "report_latency_s": 0.14,
+        "completed_at_gcs": true,
+        "image": ""
+      },
+      "T2": {
+        "priority": 2,
+        "hidden": true,
+        "true_pos_m": [
+          -187.5,
+          -117.2
+        ],
+        "coverable": true,
+        "detector": "uav1",
+        "detected_by": "uav1",
+        "detected_t": 176.2,
+        "geolocation_error_m": 0.14,
+        "surveyed": true,
+        "report_at_gcs_t": 176.26,
+        "report_latency_s": 0.06,
+        "completed_at_gcs": true,
+        "image": ""
+      },
+      "T5": {
+        "priority": 2,
+        "hidden": true,
+        "true_pos_m": [
+          274.6,
+          86.4
+        ],
+        "coverable": true,
+        "detector": "uav6",
+        "detected_by": "uav6",
+        "detected_t": 457.2,
+        "geolocation_error_m": 0.05,
+        "surveyed": true,
+        "report_at_gcs_t": 457.32,
+        "report_latency_s": 0.12,
+        "completed_at_gcs": true,
+        "image": ""
+      },
+      "T4": {
+        "priority": 1,
+        "hidden": true,
+        "true_pos_m": [
+          -1.7,
+          -466.0
+        ],
+        "coverable": true,
+        "detector": "uav13",
+        "detected_by": "uav13",
+        "detected_t": 2233.2,
+        "geolocation_error_m": 0.04,
+        "surveyed": true,
+        "report_at_gcs_t": 2233.3,
+        "report_latency_s": 0.1,
+        "completed_at_gcs": true,
+        "image": ""
+      },
+      "T6": {
+        "priority": 3,
+        "hidden": true,
+        "true_pos_m": [
+          63.6,
+          349.3
+        ],
+        "coverable": true,
+        "detector": "uav12",
+        "detected_by": "uav12",
+        "detected_t": 1236.2,
+        "geolocation_error_m": 0.09,
+        "surveyed": true,
+        "report_at_gcs_t": 1236.3,
+        "report_latency_s": 0.1,
+        "completed_at_gcs": true,
+        "image": ""
+      },
+      "T3": {
+        "priority": 3,
+        "hidden": true,
+        "true_pos_m": [
+          -53.8,
+          -270.6
+        ],
+        "coverable": true,
+        "detector": "uav14",
+        "detected_by": "uav14",
+        "detected_t": 1481.2,
+        "geolocation_error_m": 0.08,
+        "surveyed": true,
+        "report_at_gcs_t": 1481.28,
+        "report_latency_s": 0.08,
+        "completed_at_gcs": true,
+        "image": ""
+      },
+      "T9": {
+        "priority": 3,
+        "hidden": true,
+        "true_pos_m": [
+          -374.1,
+          -389.4
+        ],
+        "coverable": true,
+        "detector": "uav7",
+        "detected_by": "uav7",
+        "detected_t": 1493.2,
+        "geolocation_error_m": 0.05,
+        "surveyed": true,
+        "report_at_gcs_t": 1493.26,
+        "report_latency_s": 0.06,
+        "completed_at_gcs": true,
+        "image": ""
+      },
+      "T8": {
+        "priority": 3,
+        "hidden": true,
+        "true_pos_m": [
+          -326.3,
+          290.0
+        ],
+        "coverable": true,
+        "detector": "uav10",
+        "detected_by": "uav10",
+        "detected_t": 2012.6,
+        "geolocation_error_m": 0.01,
+        "surveyed": true,
+        "report_at_gcs_t": 2012.65,
+        "report_latency_s": 0.05,
+        "completed_at_gcs": true,
+        "image": "/home/user/val/validation_s23_20261202_163033/mil_internal/images/uav10_002012.6.png"
+      },
+      "T7": {
+        "priority": 3,
+        "hidden": true,
+        "true_pos_m": [
+          -401.8,
+          -25.2
+        ],
+        "coverable": true,
+        "detector": "uav13",
+        "detected_by": "uav13",
+        "detected_t": 1966.6,
+        "geolocation_error_m": 0.04,
+        "surveyed": true,
+        "report_at_gcs_t": 1966.63,
+        "report_latency_s": 0.03,
+        "completed_at_gcs": true,
+        "image": ""
+      }
+    },
+    "mission_completion_rate": 1.0,
+    "priority_weighted_score": 1.0,
+    "out_of_time": {},
+    "mission_completion_time_s": 2247.2,
+    "last_task_done_since_first_airborne_s": 2247.2,
+    "mission": {
+      "clock_start_t": 2.0,
+      "first_airborne_t": 6.0,
+      "last_task_done_t": 2253.2,
+      "recall_t": 2254.0,
+      "end_t": 2540.5,
+      "duration_s": 2538.5,
+      "work_duration_s": 2251.2,
+      "last_landing_s": 2534.6
+    },
+    "images_saved": 123,
+    "coverage": {
+      "sectors": {},
+      "area_cells": 1600,
+      "cells_visited": 473,
+      "area_fraction_overflown": 0.296,
+      "sectors_covered": 0,
+      "sectors_planned": 0
+    },
+    "communication": {
+      "status_pdr_uav_to_gcs": 0.646,
+      "frame_pdr_all": 0.559,
+      "link_latency_ms_mean": 4.98,
+      "link_latency_ms_p95": 6.33,
+      "poi_report_latency_s": {
+        "mean": 0.09,
+        "max": 0.14,
+        "within_10s": 10,
+        "count": 10
+      },
+      "direct_link_availability": 0.294,
+      "unicast_frames": {
+        "tx": 96696,
+        "delivered": 96696,
+        "clean_tx": 96696,
+        "clean_delivered": 96696
+      },
+      "unicast_pdr": 1.0,
+      "clean_unicast_pdr": 1.0,
+      "connectivity_availability": 1.0,
+      "communication_downtime_s": {
+        "uav1": 0.0,
+        "uav2": 2.0,
+        "uav3": 2.0,
+        "uav4": 0.0,
+        "uav5": 0.0,
+        "uav6": 0.0,
+        "uav7": 0.0,
+        "uav8": 4.0,
+        "uav9": 0.0,
+        "uav10": 2.0,
+        "uav11": 0.0,
+        "uav12": 0.0,
+        "uav13": 0.0,
+        "uav14": 0.0
+      },
+      "link_lost_events": 39,
+      "inter_uav_range_m": {
+        "max_sampled": 1122.5,
+        "max_while_up": 100.0,
+        "mean_while_up": 40.5,
+        "limit_m": 100.0,
+        "samples": 462280
+      },
+      "impairments_at_end": {
+        "outage": [],
+        "packet_loss": {},
+        "ber": {},
+        "jamming": []
+      },
+      "backend": "internal",
+      "per_hop_latency_ms": {
+        "mean": 4.98,
+        "p95": 6.33
+      },
+      "addressed_hop": {
+        "tx": 96696,
+        "delivered": 96696,
+        "pdr": 1.0,
+        "failures_by_reason": {}
+      },
+      "task_delivery_e2e": {
+        "sent": 2233,
+        "delivered": 2233,
+        "delivery_ratio": 1.0,
+        "latency_mean_s": 0.05,
+        "latency_max_s": 6.07,
+        "retried": 14
+      }
+    },
+    "autonomy": {
+      "reallocations": 0,
+      "pois_moved": {},
+      "lost_declarations": [],
+      "recovery_time_s": [],
+      "failure_detection_s": [],
+      "post_landing_route_loss": [],
+      "recovery_to_productive_work_s": [],
+      "preemptions": 0,
+      "reports_retried": 0
+    },
+    "relay": {
+      "chain_plans": 10,
+      "final_chain": {
+        "mode": "LIVE",
+        "needed": 9,
+        "budget": 9,
+        "points": [
+          [
+            -564.7,
+            51.4,
+            60.0
+          ],
+          [
+            -510.1,
+            0.5,
+            60.0
+          ],
+          [
+            -447.0,
+            -58.3,
+            60.0
+          ],
+          [
+            -383.9,
+            -117.0,
+            60.0
+          ],
+          [
+            -320.8,
+            -175.8,
+            60.0
+          ],
+          [
+            -257.7,
+            -234.6,
+            60.0
+          ],
+          [
+            -194.6,
+            -293.4,
+            60.0
+          ],
+          [
+            -131.5,
+            -352.1,
+            60.0
+          ],
+          [
+            -68.4,
+            -410.9,
+            60.0
+          ]
+        ],
+        "tip": [
+          -68.4,
+          -410.9,
+          60.0
+        ]
+      },
+      "modes": {
+        "LIVE": 10
+      },
+      "relays_needed_max": 13,
+      "allocation_history": [
+        {
+          "t": 3.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 2,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav2",
+          "point": [
+            -336.0,
+            -73.8,
+            60.0
+          ],
+          "target": "T2",
+          "on_station_s": 99.8
+        },
+        {
+          "t": 3.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 3,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav3",
+          "point": [
+            -408.2,
+            -54.7,
+            60.0
+          ],
+          "target": "T2",
+          "on_station_s": 126.4
+        },
+        {
+          "t": 3.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 4,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav4",
+          "point": [
+            -480.3,
+            -35.6,
+            60.0
+          ],
+          "target": "T2",
+          "on_station_s": 72.4
+        },
+        {
+          "t": 3.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 5,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav5",
+          "point": [
+            -552.5,
+            -16.5,
+            60.0
+          ],
+          "target": "T2",
+          "on_station_s": 45.4
+        },
+        {
+          "t": 3.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 7,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav7",
+          "point": [
+            -263.9,
+            -92.9,
+            60.0
+          ],
+          "target": "T2",
+          "on_station_s": 139.8
+        },
+        {
+          "t": 185.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 8,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav8",
+          "point": [
+            -118.4,
+            -45.6,
+            60.0
+          ],
+          "target": "T5",
+          "on_station_s": 222.4
+        },
+        {
+          "t": 185.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 9,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav9",
+          "point": [
+            -40.5,
+            -20.2,
+            60.0
+          ],
+          "target": "T5",
+          "on_station_s": 230.2
+        },
+        {
+          "t": 185.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 10,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav10",
+          "point": [
+            37.5,
+            5.2,
+            60.0
+          ],
+          "target": "T5",
+          "on_station_s": 236.0
+        },
+        {
+          "t": 185.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 11,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav11",
+          "point": [
+            115.4,
+            30.6,
+            60.0
+          ],
+          "target": "T5",
+          "on_station_s": 216.8
+        },
+        {
+          "t": 185.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 12,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav12",
+          "point": [
+            193.4,
+            55.9,
+            60.0
+          ],
+          "target": "T5",
+          "on_station_s": 263.0
+        },
+        {
+          "t": 185.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 13,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav13",
+          "point": [
+            -196.4,
+            -70.9,
+            60.0
+          ],
+          "target": "T5",
+          "on_station_s": 226.6
+        },
+        {
+          "t": 478.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 2,
+          "previous_uav": "uav2",
+          "previous_point": [
+            -336.0,
+            -73.8,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 478.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 3,
+          "previous_uav": "uav3",
+          "previous_point": [
+            -408.2,
+            -54.7,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 478.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 4,
+          "previous_uav": "uav4",
+          "previous_point": [
+            -480.3,
+            -35.6,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 478.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 5,
+          "previous_uav": "uav5",
+          "previous_point": [
+            -552.5,
+            -16.5,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 478.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 7,
+          "previous_uav": "uav7",
+          "previous_point": [
+            -263.9,
+            -92.9,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 478.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 8,
+          "previous_uav": "uav8",
+          "previous_point": [
+            -118.4,
+            -45.6,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 478.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 9,
+          "previous_uav": "uav9",
+          "previous_point": [
+            -40.5,
+            -20.2,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 478.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 10,
+          "previous_uav": "uav10",
+          "previous_point": [
+            37.5,
+            5.2,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 478.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 11,
+          "previous_uav": "uav11",
+          "previous_point": [
+            115.4,
+            30.6,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 478.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 12,
+          "previous_uav": "uav12",
+          "previous_point": [
+            193.4,
+            55.9,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 478.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 13,
+          "previous_uav": "uav13",
+          "previous_point": [
+            -196.4,
+            -70.9,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 791.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 2,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav2",
+          "point": [
+            164.8,
+            342.2,
+            60.0
+          ],
+          "target": "T10",
+          "on_station_s": 253.6
+        },
+        {
+          "t": 791.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 3,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav3",
+          "point": [
+            -72.3,
+            238.2,
+            60.0
+          ],
+          "target": "T10",
+          "on_station_s": 276.6
+        },
+        {
+          "t": 791.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 4,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav4",
+          "point": [
+            -151.3,
+            203.5,
+            60.0
+          ],
+          "target": "T10",
+          "on_station_s": 271.8
+        },
+        {
+          "t": 791.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 5,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav5",
+          "point": [
+            85.8,
+            307.6,
+            60.0
+          ],
+          "target": "T10",
+          "on_station_s": 290.2
+        },
+        {
+          "t": 791.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 6,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav6",
+          "point": [
+            322.9,
+            411.6,
+            60.0
+          ],
+          "target": "T10",
+          "on_station_s": 293.0
+        },
+        {
+          "t": 791.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 7,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav7",
+          "point": [
+            243.9,
+            376.9,
+            60.0
+          ],
+          "target": "T10",
+          "on_station_s": 305.6
+        },
+        {
+          "t": 791.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 8,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav8",
+          "point": [
+            -309.4,
+            134.1,
+            60.0
+          ],
+          "target": "T10",
+          "on_station_s": 262.0
+        },
+        {
+          "t": 791.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 9,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav9",
+          "point": [
+            -388.5,
+            99.4,
+            60.0
+          ],
+          "target": "T10",
+          "on_station_s": 257.2
+        },
+        {
+          "t": 791.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 10,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav10",
+          "point": [
+            -230.4,
+            168.8,
+            60.0
+          ],
+          "target": "T10",
+          "on_station_s": 266.8
+        },
+        {
+          "t": 791.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 11,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav11",
+          "point": [
+            6.7,
+            272.9,
+            60.0
+          ],
+          "target": "T10",
+          "on_station_s": 281.2
+        },
+        {
+          "t": 791.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 12,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav12",
+          "point": [
+            402.0,
+            446.3,
+            60.0
+          ],
+          "target": "T10",
+          "on_station_s": 335.2
+        },
+        {
+          "t": 791.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 13,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav13",
+          "point": [
+            -546.6,
+            30.0,
+            60.0
+          ],
+          "target": "T10",
+          "on_station_s": 253.4
+        },
+        {
+          "t": 791.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 14,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav14",
+          "point": [
+            -467.5,
+            64.7,
+            60.0
+          ],
+          "target": "T10",
+          "on_station_s": 260.4
+        },
+        {
+          "t": 1160.0,
+          "src": "gcs",
+          "type": "RELAY_REALLOCATED",
+          "station": 2,
+          "previous_uav": "uav2",
+          "previous_point": [
+            164.8,
+            342.2,
+            60.0
+          ],
+          "uav": "uav2",
+          "point": [
+            174.7,
+            332.0,
+            60.0
+          ],
+          "target": "T1",
+          "on_station_s": 4.0
+        },
+        {
+          "t": 1160.0,
+          "src": "gcs",
+          "type": "RELAY_REALLOCATED",
+          "station": 3,
+          "previous_uav": "uav3",
+          "previous_point": [
+            -72.3,
+            238.2,
+            60.0
+          ],
+          "uav": "uav3",
+          "point": [
+            -65.4,
+            231.1,
+            60.0
+          ],
+          "target": "T1",
+          "on_station_s": 3.2
+        },
+        {
+          "t": 1160.0,
+          "src": "gcs",
+          "type": "RELAY_REALLOCATED",
+          "station": 4,
+          "previous_uav": "uav4",
+          "previous_point": [
+            -151.3,
+            203.5,
+            60.0
+          ],
+          "uav": "uav4",
+          "point": [
+            -145.5,
+            197.4,
+            60.0
+          ],
+          "target": "T1",
+          "on_station_s": 3.0
+        },
+        {
+          "t": 1160.0,
+          "src": "gcs",
+          "type": "RELAY_REALLOCATED",
+          "station": 5,
+          "previous_uav": "uav5",
+          "previous_point": [
+            85.8,
+            307.6,
+            60.0
+          ],
+          "uav": "uav5",
+          "point": [
+            94.6,
+            298.4,
+            60.0
+          ],
+          "target": "T1",
+          "on_station_s": 3.8
+        },
+        {
+          "t": 1160.0,
+          "src": "gcs",
+          "type": "RELAY_REALLOCATED",
+          "station": 6,
+          "previous_uav": "uav6",
+          "previous_point": [
+            322.9,
+            411.6,
+            60.0
+          ],
+          "uav": "uav6",
+          "point": [
+            334.8,
+            399.3,
+            60.0
+          ],
+          "target": "T1",
+          "on_station_s": 4.4
+        },
+        {
+          "t": 1160.0,
+          "src": "gcs",
+          "type": "RELAY_REALLOCATED",
+          "station": 7,
+          "previous_uav": "uav7",
+          "previous_point": [
+            243.9,
+            376.9,
+            60.0
+          ],
+          "uav": "uav7",
+          "point": [
+            254.7,
+            365.7,
+            60.0
+          ],
+          "target": "T1",
+          "on_station_s": 4.2
+        },
+        {
+          "t": 1160.0,
+          "src": "gcs",
+          "type": "RELAY_REALLOCATED",
+          "station": 8,
+          "previous_uav": "uav8",
+          "previous_point": [
+            -309.4,
+            134.1,
+            60.0
+          ],
+          "uav": "uav8",
+          "point": [
+            -305.6,
+            130.1,
+            60.0
+          ],
+          "target": "T1",
+          "on_station_s": 2.4
+        },
+        {
+          "t": 1160.0,
+          "src": "gcs",
+          "type": "RELAY_REALLOCATED",
+          "station": 9,
+          "previous_uav": "uav9",
+          "previous_point": [
+            -388.5,
+            99.4,
+            60.0
+          ],
+          "uav": "uav9",
+          "point": [
+            -385.6,
+            96.5,
+            60.0
+          ],
+          "target": "T1",
+          "on_station_s": 2.0
+        },
+        {
+          "t": 1160.0,
+          "src": "gcs",
+          "type": "RELAY_REALLOCATED",
+          "station": 10,
+          "previous_uav": "uav10",
+          "previous_point": [
+            -230.4,
+            168.8,
+            60.0
+          ],
+          "uav": "uav10",
+          "point": [
+            -225.5,
+            163.8,
+            60.0
+          ],
+          "target": "T1",
+          "on_station_s": 2.6
+        },
+        {
+          "t": 1160.0,
+          "src": "gcs",
+          "type": "RELAY_REALLOCATED",
+          "station": 11,
+          "previous_uav": "uav11",
+          "previous_point": [
+            6.7,
+            272.9,
+            60.0
+          ],
+          "uav": "uav11",
+          "point": [
+            14.6,
+            264.7,
+            60.0
+          ],
+          "target": "T1",
+          "on_station_s": 3.4
+        },
+        {
+          "t": 1160.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 12,
+          "previous_uav": "uav12",
+          "previous_point": [
+            402.0,
+            446.3,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 1192.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 2,
+          "previous_uav": "uav2",
+          "previous_point": [
+            174.7,
+            332.0,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 1192.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 6,
+          "previous_uav": "uav6",
+          "previous_point": [
+            334.8,
+            399.3,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 1192.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 7,
+          "previous_uav": "uav7",
+          "previous_point": [
+            254.7,
+            365.7,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 1257.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 2,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav2",
+          "point": [
+            -127.8,
+            -235.4,
+            60.0
+          ],
+          "target": "T3",
+          "on_station_s": 175.4
+        },
+        {
+          "t": 1257.0,
+          "src": "gcs",
+          "type": "RELAY_REALLOCATED",
+          "station": 3,
+          "previous_uav": "uav3",
+          "previous_point": [
+            -65.4,
+            231.1,
+            60.0
+          ],
+          "uav": "uav3",
+          "point": [
+            -198.7,
+            -201.1,
+            60.0
+          ],
+          "target": "T3",
+          "on_station_s": 169.6
+        },
+        {
+          "t": 1257.0,
+          "src": "gcs",
+          "type": "RELAY_REALLOCATED",
+          "station": 4,
+          "previous_uav": "uav4",
+          "previous_point": [
+            -145.5,
+            197.4,
+            60.0
+          ],
+          "uav": "uav4",
+          "point": [
+            -269.7,
+            -166.8,
+            60.0
+          ],
+          "target": "T3",
+          "on_station_s": 165.8
+        },
+        {
+          "t": 1257.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 5,
+          "previous_uav": "uav5",
+          "previous_point": [
+            94.6,
+            298.4,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 1257.0,
+          "src": "gcs",
+          "type": "RELAY_REALLOCATED",
+          "station": 8,
+          "previous_uav": "uav8",
+          "previous_point": [
+            -305.6,
+            130.1,
+            60.0
+          ],
+          "uav": "uav8",
+          "point": [
+            -411.6,
+            -98.3,
+            60.0
+          ],
+          "target": "T3",
+          "on_station_s": 174.8
+        },
+        {
+          "t": 1257.0,
+          "src": "gcs",
+          "type": "RELAY_REALLOCATED",
+          "station": 9,
+          "previous_uav": "uav9",
+          "previous_point": [
+            -385.6,
+            96.5,
+            60.0
+          ],
+          "uav": "uav9",
+          "point": [
+            -482.6,
+            -64.0,
+            60.0
+          ],
+          "target": "T3",
+          "on_station_s": 136.6
+        },
+        {
+          "t": 1257.0,
+          "src": "gcs",
+          "type": "RELAY_REALLOCATED",
+          "station": 10,
+          "previous_uav": "uav10",
+          "previous_point": [
+            -225.5,
+            163.8,
+            60.0
+          ],
+          "uav": "uav10",
+          "point": [
+            -340.7,
+            -132.6,
+            60.0
+          ],
+          "target": "T3",
+          "on_station_s": 169.0
+        },
+        {
+          "t": 1257.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 11,
+          "previous_uav": "uav11",
+          "previous_point": [
+            14.6,
+            264.7,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 1257.0,
+          "src": "gcs",
+          "type": "RELAY_REALLOCATED",
+          "station": 13,
+          "previous_uav": "uav13",
+          "previous_point": [
+            -546.6,
+            30.0,
+            60.0
+          ],
+          "uav": "uav13",
+          "point": [
+            -553.5,
+            -29.7,
+            60.0
+          ],
+          "target": "T3",
+          "on_station_s": 88.2
+        },
+        {
+          "t": 1257.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 14,
+          "previous_uav": "uav14",
+          "previous_point": [
+            -467.5,
+            64.7,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 1402.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 1,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav1",
+          "point": [
+            -428.2,
+            -220.5,
+            60.0
+          ],
+          "target": "T9",
+          "on_station_s": 72.8
+        },
+        {
+          "t": 1402.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 5,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav5",
+          "point": [
+            -457.4,
+            -136.6,
+            60.0
+          ],
+          "target": "T9",
+          "on_station_s": 43.6
+        },
+        {
+          "t": 1402.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 11,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav11",
+          "point": [
+            -399.1,
+            -304.4,
+            60.0
+          ],
+          "target": "T9",
+          "on_station_s": 79.2
+        },
+        {
+          "t": 1502.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 2,
+          "previous_uav": "uav2",
+          "previous_point": [
+            -127.8,
+            -235.4,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 1502.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 3,
+          "previous_uav": "uav3",
+          "previous_point": [
+            -198.7,
+            -201.1,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 1502.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 4,
+          "previous_uav": "uav4",
+          "previous_point": [
+            -269.7,
+            -166.8,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 1502.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 8,
+          "previous_uav": "uav8",
+          "previous_point": [
+            -411.6,
+            -98.3,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 1502.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 10,
+          "previous_uav": "uav10",
+          "previous_point": [
+            -340.7,
+            -132.6,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 1514.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 1,
+          "previous_uav": "uav1",
+          "previous_point": [
+            -428.2,
+            -220.5,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 1514.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 5,
+          "previous_uav": "uav5",
+          "previous_point": [
+            -457.4,
+            -136.6,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 1514.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 9,
+          "previous_uav": "uav9",
+          "previous_point": [
+            -482.6,
+            -64.0,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 1514.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 11,
+          "previous_uav": "uav11",
+          "previous_point": [
+            -399.1,
+            -304.4,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 1514.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 13,
+          "previous_uav": "uav13",
+          "previous_point": [
+            -553.5,
+            -29.7,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 1751.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 6,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav6",
+          "point": [
+            -390.6,
+            229.4,
+            60.0
+          ],
+          "target": "T8",
+          "on_station_s": 218.6
+        },
+        {
+          "t": 1751.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 9,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav9",
+          "point": [
+            -564.7,
+            51.4,
+            60.0
+          ],
+          "target": "T8",
+          "on_station_s": 139.4
+        },
+        {
+          "t": 1751.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 11,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav11",
+          "point": [
+            -506.7,
+            110.7,
+            60.0
+          ],
+          "target": "T8",
+          "on_station_s": 141.4
+        },
+        {
+          "t": 1751.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 12,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav12",
+          "point": [
+            -448.6,
+            170.0,
+            60.0
+          ],
+          "target": "T8",
+          "on_station_s": 214.0
+        },
+        {
+          "t": 1803.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 2,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav2",
+          "point": [
+            -477.0,
+            -20.2,
+            60.0
+          ],
+          "target": "T7",
+          "on_station_s": 112.4
+        },
+        {
+          "t": 1803.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 5,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav5",
+          "point": [
+            -550.9,
+            -9.4,
+            60.0
+          ],
+          "target": "T7",
+          "on_station_s": 150.0
+        },
+        {
+          "t": 1987.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 1,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav1",
+          "point": [
+            -194.6,
+            -293.4,
+            60.0
+          ],
+          "target": "T4",
+          "on_station_s": 224.0
+        },
+        {
+          "t": 1987.0,
+          "src": "gcs",
+          "type": "RELAY_REALLOCATED",
+          "station": 2,
+          "previous_uav": "uav2",
+          "previous_point": [
+            -477.0,
+            -20.2,
+            60.0
+          ],
+          "uav": "uav2",
+          "point": [
+            -447.0,
+            -58.3,
+            60.0
+          ],
+          "target": "T4",
+          "on_station_s": 11.2
+        },
+        {
+          "t": 1987.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 3,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav3",
+          "point": [
+            -320.8,
+            -175.8,
+            60.0
+          ],
+          "target": "T4",
+          "on_station_s": 211.6
+        },
+        {
+          "t": 1987.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 4,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav4",
+          "point": [
+            -383.9,
+            -117.0,
+            60.0
+          ],
+          "target": "T4",
+          "on_station_s": 209.4
+        },
+        {
+          "t": 1987.0,
+          "src": "gcs",
+          "type": "RELAY_REALLOCATED",
+          "station": 5,
+          "previous_uav": "uav5",
+          "previous_point": [
+            -550.9,
+            -9.4,
+            60.0
+          ],
+          "uav": "uav5",
+          "point": [
+            -510.1,
+            0.5,
+            60.0
+          ],
+          "target": "T4",
+          "on_station_s": 7.2
+        },
+        {
+          "t": 1987.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 7,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav7",
+          "point": [
+            -68.4,
+            -410.9,
+            60.0
+          ],
+          "target": "T4",
+          "on_station_s": 238.8
+        },
+        {
+          "t": 1987.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 8,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav8",
+          "point": [
+            -257.7,
+            -234.6,
+            60.0
+          ],
+          "target": "T4",
+          "on_station_s": 218.2
+        },
+        {
+          "t": 1987.0,
+          "src": "gcs",
+          "type": "RELAY_ASSIGNED",
+          "station": 14,
+          "previous_uav": null,
+          "previous_point": null,
+          "uav": "uav14",
+          "point": [
+            -131.5,
+            -352.1,
+            60.0
+          ],
+          "target": "T4",
+          "on_station_s": 233.0
+        },
+        {
+          "t": 2033.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 6,
+          "previous_uav": "uav6",
+          "previous_point": [
+            -390.6,
+            229.4,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 2033.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 11,
+          "previous_uav": "uav11",
+          "previous_point": [
+            -506.7,
+            110.7,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 2033.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 12,
+          "previous_uav": "uav12",
+          "previous_point": [
+            -448.6,
+            170.0,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 2254.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 1,
+          "previous_uav": "uav1",
+          "previous_point": [
+            -194.6,
+            -293.4,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 2254.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 2,
+          "previous_uav": "uav2",
+          "previous_point": [
+            -447.0,
+            -58.3,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 2254.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 3,
+          "previous_uav": "uav3",
+          "previous_point": [
+            -320.8,
+            -175.8,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 2254.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 4,
+          "previous_uav": "uav4",
+          "previous_point": [
+            -383.9,
+            -117.0,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 2254.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 5,
+          "previous_uav": "uav5",
+          "previous_point": [
+            -510.1,
+            0.5,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 2254.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 7,
+          "previous_uav": "uav7",
+          "previous_point": [
+            -68.4,
+            -410.9,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 2254.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 8,
+          "previous_uav": "uav8",
+          "previous_point": [
+            -257.7,
+            -234.6,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 2254.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 9,
+          "previous_uav": "uav9",
+          "previous_point": [
+            -564.7,
+            51.4,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        },
+        {
+          "t": 2254.0,
+          "src": "gcs",
+          "type": "RELAY_RELEASED",
+          "station": 14,
+          "previous_uav": "uav14",
+          "previous_point": [
+            -131.5,
+            -352.1,
+            60.0
+          ],
+          "uav": null,
+          "point": null,
+          "target": null
+        }
+      ],
+      "deployments_requested": 58,
+      "deployments_reached": 58,
+      "deployment_success_fraction": 1.0,
+      "relay_assignments": 40,
+      "relay_releases": 40,
+      "relays_on_station": [
+        {
+          "uav": "uav5",
+          "t": 48.4,
+          "point": [
+            -552.49,
+            -16.5,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav4",
+          "t": 75.4,
+          "point": [
+            -480.3,
+            -35.6,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav2",
+          "t": 102.8,
+          "point": [
+            -336.0,
+            -73.8,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav3",
+          "t": 129.4,
+          "point": [
+            -408.2,
+            -54.7,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav7",
+          "t": 142.8,
+          "point": [
+            -263.9,
+            -92.9,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav11",
+          "t": 401.8,
+          "point": [
+            115.4,
+            30.6,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav8",
+          "t": 407.4,
+          "point": [
+            -118.4,
+            -45.6,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav13",
+          "t": 411.6,
+          "point": [
+            -196.39,
+            -70.91,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav9",
+          "t": 415.2,
+          "point": [
+            -40.5,
+            -20.2,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav10",
+          "t": 421.0,
+          "point": [
+            37.5,
+            5.2,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav12",
+          "t": 448.0,
+          "point": [
+            193.4,
+            55.9,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav13",
+          "t": 1044.4,
+          "point": [
+            -546.6,
+            30.0,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav2",
+          "t": 1044.6,
+          "point": [
+            164.73,
+            342.18,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav9",
+          "t": 1048.2,
+          "point": [
+            -388.5,
+            99.4,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav14",
+          "t": 1051.4,
+          "point": [
+            -467.5,
+            64.7,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav8",
+          "t": 1053.0,
+          "point": [
+            -309.4,
+            134.1,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav10",
+          "t": 1057.8,
+          "point": [
+            -230.4,
+            168.8,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav4",
+          "t": 1062.8,
+          "point": [
+            -151.3,
+            203.5,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav3",
+          "t": 1067.6,
+          "point": [
+            -72.3,
+            238.2,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav11",
+          "t": 1072.2,
+          "point": [
+            6.7,
+            272.9,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav5",
+          "t": 1081.2,
+          "point": [
+            85.8,
+            307.6,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav6",
+          "t": 1084.0,
+          "point": [
+            322.9,
+            411.6,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav7",
+          "t": 1096.6,
+          "point": [
+            243.9,
+            376.9,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav12",
+          "t": 1126.2,
+          "point": [
+            402.0,
+            446.3,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav9",
+          "t": 1162.0,
+          "point": [
+            -385.6,
+            96.5,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav8",
+          "t": 1162.4,
+          "point": [
+            -305.6,
+            130.1,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav10",
+          "t": 1162.6,
+          "point": [
+            -225.5,
+            163.8,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav4",
+          "t": 1163.0,
+          "point": [
+            -145.5,
+            197.4,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav3",
+          "t": 1163.2,
+          "point": [
+            -65.4,
+            231.1,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav11",
+          "t": 1163.4,
+          "point": [
+            14.6,
+            264.7,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav5",
+          "t": 1163.8,
+          "point": [
+            94.6,
+            298.4,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav2",
+          "t": 1164.0,
+          "point": [
+            174.7,
+            332.0,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav7",
+          "t": 1164.2,
+          "point": [
+            254.7,
+            365.7,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav6",
+          "t": 1164.4,
+          "point": [
+            334.8,
+            399.3,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav13",
+          "t": 1345.2,
+          "point": [
+            -553.5,
+            -29.7,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav9",
+          "t": 1393.6,
+          "point": [
+            -482.6,
+            -64.0,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav4",
+          "t": 1422.8,
+          "point": [
+            -269.7,
+            -166.8,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav10",
+          "t": 1426.0,
+          "point": [
+            -340.7,
+            -132.6,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav3",
+          "t": 1426.6,
+          "point": [
+            -198.7,
+            -201.1,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav8",
+          "t": 1431.8,
+          "point": [
+            -411.6,
+            -98.3,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav2",
+          "t": 1432.4,
+          "point": [
+            -127.8,
+            -235.4,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav5",
+          "t": 1445.6,
+          "point": [
+            -457.42,
+            -136.55,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav1",
+          "t": 1474.8,
+          "point": [
+            -428.2,
+            -220.5,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav11",
+          "t": 1481.2,
+          "point": [
+            -399.1,
+            -304.4,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav9",
+          "t": 1890.4,
+          "point": [
+            -564.7,
+            51.4,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav11",
+          "t": 1892.4,
+          "point": [
+            -506.74,
+            110.65,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav2",
+          "t": 1915.4,
+          "point": [
+            -477.0,
+            -20.2,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav5",
+          "t": 1953.0,
+          "point": [
+            -550.9,
+            -9.4,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav12",
+          "t": 1965.0,
+          "point": [
+            -448.6,
+            170.0,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav6",
+          "t": 1969.6,
+          "point": [
+            -390.6,
+            229.4,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav5",
+          "t": 1994.2,
+          "point": [
+            -510.1,
+            0.5,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav2",
+          "t": 1998.2,
+          "point": [
+            -447.0,
+            -58.3,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav4",
+          "t": 2196.4,
+          "point": [
+            -383.9,
+            -117.0,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav3",
+          "t": 2198.6,
+          "point": [
+            -320.8,
+            -175.8,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav8",
+          "t": 2205.2,
+          "point": [
+            -257.7,
+            -234.6,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav1",
+          "t": 2211.0,
+          "point": [
+            -194.6,
+            -293.4,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav14",
+          "t": 2220.0,
+          "point": [
+            -131.5,
+            -352.1,
+            60.0
+          ]
+        },
+        {
+          "uav": "uav7",
+          "t": 2225.8,
+          "point": [
+            -68.4,
+            -410.9,
+            60.0
+          ]
+        }
+      ],
+      "frames_forwarded": {
+        "uav1": 2176,
+        "uav2": 5693,
+        "uav3": 7654,
+        "uav4": 8594,
+        "uav5": 8479,
+        "uav6": 464,
+        "uav7": 4013,
+        "uav8": 7630,
+        "uav9": 10314,
+        "uav10": 5648,
+        "uav11": 3788,
+        "uav12": 1149,
+        "uav13": 7803,
+        "uav14": 5259
+      },
+      "frames_forwarded_total": 78664,
+      "route_changes": 399,
+      "route_down_events": 4,
+      "route_down_events_airborne": 4,
+      "route_down_events_after_landing": 0,
+      "report_hops": {
+        "max": 13,
+        "multi_hop_reports": 10,
+        "count": 10,
+        "relayed_reports": 10
+      },
+      "radio_hops": {
+        "mean": 1.27,
+        "max": 14,
+        "forwarded_frames": 78664
+      }
+    },
+    "network": {
+      "airborne_s": 23309.0,
+      "connectivity": 1.0,
+      "route_down_s": 10.0,
+      "unexpected_route_down_s": 10.0,
+      "per_uav": {
+        "uav1": {
+          "airborne_s": 1619.5,
+          "route_up_s": 1619.5,
+          "unexpected_route_down_s": 0.0
+        },
+        "uav2": {
+          "airborne_s": 2049.5,
+          "route_up_s": 2047.5,
+          "unexpected_route_down_s": 2.0
+        },
+        "uav3": {
+          "airborne_s": 1847.0,
+          "route_up_s": 1845.0,
+          "unexpected_route_down_s": 2.0
+        },
+        "uav4": {
+          "airborne_s": 1745.5,
+          "route_up_s": 1745.5,
+          "unexpected_route_down_s": 0.0
+        },
+        "uav5": {
+          "airborne_s": 1912.5,
+          "route_up_s": 1912.5,
+          "unexpected_route_down_s": 0.0
+        },
+        "uav6": {
+          "airborne_s": 1477.5,
+          "route_up_s": 1477.5,
+          "unexpected_route_down_s": 0.0
+        },
+        "uav7": {
+          "airborne_s": 1980.0,
+          "route_up_s": 1980.0,
+          "unexpected_route_down_s": 0.0
+        },
+        "uav8": {
+          "airborne_s": 1636.0,
+          "route_up_s": 1632.0,
+          "unexpected_route_down_s": 4.0
+        },
+        "uav9": {
+          "airborne_s": 1665.5,
+          "route_up_s": 1665.5,
+          "unexpected_route_down_s": 0.0
+        },
+        "uav10": {
+          "airborne_s": 1423.0,
+          "route_up_s": 1421.0,
+          "unexpected_route_down_s": 2.0
+        },
+        "uav11": {
+          "airborne_s": 1585.5,
+          "route_up_s": 1585.5,
+          "unexpected_route_down_s": 0.0
+        },
+        "uav12": {
+          "airborne_s": 1465.0,
+          "route_up_s": 1465.0,
+          "unexpected_route_down_s": 0.0
+        },
+        "uav13": {
+          "airborne_s": 1509.0,
+          "route_up_s": 1509.0,
+          "unexpected_route_down_s": 0.0
+        },
+        "uav14": {
+          "airborne_s": 1393.5,
+          "route_up_s": 1393.5,
+          "unexpected_route_down_s": 0.0
+        }
+      },
+      "poi_owner_conflicts": []
+    }
+  },
+  "figures": [
+    "/home/user/val/validation_s23_20261202_163033/mil_internal/map3d.png",
+    "/home/user/val/validation_s23_20261202_163033/mil_internal/map2d.png"
+  ]
+}

@@ -59,7 +59,11 @@ class RadioNet(Node):
         seed = int(self.get_parameter("seed").value)
         self.rng = random.Random(seed if seed >= 0 else 7)
         self.map = WorldMap.for_scenario(sc)          # obstacles and canopy attenuate radio paths
-        self.backend = make_backend(sc.get("radio_backend", "internal"), self.p, self.map)
+        # UAVX_RADIO_BACKEND=ns3 selects the ns-3 bridge for one run without editing the scenario
+        self.backend = make_backend(os.environ.get("UAVX_RADIO_BACKEND") or sc.get("radio_backend", "internal"),
+                                    self.p, self.map)
+        self._ns3 = hasattr(self.backend, "disturbances")   # ns-3 bridge: share disturbances with it
+        self._ns3_last: dict | None = None
         self.gcs_id = sc["gcs"].get("id", "gcs")
         self.nodes = [self.gcs_id] + [u["id"] for u in sc["uavs"]]
         self.pos: dict[str, tuple] = {self.gcs_id: tuple(sc["gcs"]["position_m"])}
@@ -190,14 +194,26 @@ class RadioNet(Node):
         msg = NetworkState()
         msg.stamp = self.get_clock().now().to_msg()
         msg.nodes = self.nodes
+        if self._ns3:
+            state = self._impairments_now(t)
+            state["failed"] = sorted(self.failed_at)
+            state["nodes"] = list(self.nodes)
+            if state != self._ns3_last:
+                self.backend.disturbances(t, state)
+                self._ns3_last = state
         for i, a in enumerate(self.nodes):
             for b in self.nodes[i + 1:]:
                 if a not in self.pos or b not in self.pos:
                     continue
                 survive, extra, ber, label = self._impairment(a, b, t)
-                q = self.backend.evaluate(a, b, self.pos[a], self.pos[b],
-                                          gcs_link=(a == self.gcs_id or b == self.gcs_id),
-                                          extra_loss_db=extra, t=t)
+                if self._ns3:   # ns-3 also learns what the disturbances do to this link
+                    q = self.backend.evaluate(a, b, self.pos[a], self.pos[b],
+                                              gcs_link=(a == self.gcs_id or b == self.gcs_id),
+                                              extra_loss_db=extra, t=t, survive=survive, impairment=label)
+                else:
+                    q = self.backend.evaluate(a, b, self.pos[a], self.pos[b],
+                                              gcs_link=(a == self.gcs_id or b == self.gcs_id),
+                                              extra_loss_db=extra, t=t)
                 console_impaired = bool(label)
                 label = label or q.label
                 measured = q.pdr if survive > 0.0 else 0.0

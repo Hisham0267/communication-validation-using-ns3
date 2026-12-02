@@ -1,4 +1,18 @@
-# UAV-X Stage 2 Docker (initial integration)
+# UAV-X Stage 2 Docker, with ns-3 (communication validation)
+
+This image adds ns-3.44 (built in its own stage, from the GitLab release archive) with the
+UAV-X programs `uavx-bridge` and `uavx-stack` at /opt/ns-3.44, and sets
+UAVX_RADIO_BACKEND=ns3, so every `run` uses ns-3 as the radio (add `--no-ns3` for the
+team's internal model). Extra commands:
+
+    docker compose run --rm sim validate mil [--disturb]      # seed 23, internal vs ns-3, model-in-the-loop
+    docker compose run --rm sim validate gazebo [--disturb]   # the same in Gazebo + ArduPilot SITL
+    docker compose run --rm sim ns3-stack --help              # packet-level ns-3 simulation
+
+The ArduPilot STM32 firmware toolchain is skipped (DO_AP_STM_ENV=0): SITL does not need it.
+The image is tagged uavx-ns3-validation:local, so it does not replace the team's uavx-stage2 image.
+
+## Original notes
  
 This configuration targets linux/amd64, ROS 2 Humble on Ubuntu Jammy, Gazebo Harmonic,
 ArduPilot SITL and the existing UAV-X workspace. No mission algorithms or launch

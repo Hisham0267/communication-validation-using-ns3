@@ -1,3 +1,38 @@
+# Communication validation using ns-3 — UAV-X Stage 2 swarm
+
+This repository is the UAV-X Stage 2 swarm (Team Sampati, PUSHPAK GC1) with **ns-3 as the radio
+channel**, plus a self-contained Docker image and a validation that runs the team's GC1 scenario,
+**seed 23**, with the team's own radio model and with ns-3, and checks that the mission comes out
+the same. It is a copy of [keshvv07/UAVX_PROJECT_S2](https://github.com/keshvv07/UAVX_PROJECT_S2)
+(`main` at `e4209a4`) with the ns-3 integration added on top; the swarm code itself is unchanged
+apart from the radio backend hook.
+
+| What | Where |
+|---|---|
+| ns-3 radio for Gazebo SITL (`uavx-bridge`), packet-level ns-3 simulation (`uavx-stack`), live view, NetAnim replay | [`ns3/`](ns3/README.md) |
+| Swarm side of the hook: `radio_backend: ns3` / `UAVX_RADIO_BACKEND=ns3` | `ros2/src/uavx_swarm/uavx_swarm/radio_backend.py`, `nodes/radio_net.py` |
+| `run_level.sh` starts ns-3 by itself with every run (`--no-ns3` to turn it off) | `ros2/run_level.sh` |
+| Seed-23 validation: scripts, disturbance schedule, results | [`validation/`](validation/README.md) |
+| Docker image: ROS 2 Humble + Gazebo Harmonic + ArduPilot SITL + **ns-3.44** | `Dockerfile`, `compose.yaml`, [`docker/README.md`](docker/README.md) |
+
+### Quick start (Docker)
+
+```bash
+docker compose build                                   # ~1-2 h the first time (ArduPilot, Gazebo, ns-3 from source)
+docker compose run --rm sim validate mil               # seed 23: internal radio vs ns-3, model-in-the-loop (minutes)
+docker compose run --rm sim validate mil --disturb     # same, with the seed-23 disturbance schedule
+docker compose run --rm sim validate gazebo            # seed 23 in Gazebo + 14 ArduPilot SITLs, both radios (hours, 16 GB RAM)
+docker compose run --rm --service-ports sim run gc1 --seed 23    # one Gazebo run with the ns-3 radio (default in this image)
+docker compose run --rm sim ns3-stack --help           # the packet-level ns-3 simulation on its own
+```
+
+Results land in the `runs` volume (`~/uavx_runs/validation_s23_*/comparison_*.md`).
+The validation passes when every referee check that passes with the internal radio also passes
+with ns-3, the mission ends normally, and every PoI report reaches the GCS within 10 s.
+See [validation/README.md](validation/README.md) for the seed-23 results.
+
+---
+
 # UAV-X Stage 2 — Resilient BVLOS Swarm (Gazebo + ArduPilot + ROS 2)
 
 A 3-D simulation of an autonomous UAV swarm searching a forest for Points of Interest and

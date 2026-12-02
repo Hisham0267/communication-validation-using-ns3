@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>UAV-X Lab</title>
+<style>
+  :root { --bg: #070d1a; --panel: #0d1629; --line: #22314f; --text: #e6edf7; --muted: #8796b0; --acc: #38e8ff;
+    --ok: #39d98a; --bad: #ff4d5e; --warn: #ffd84d; --orange: #ffa53d; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.5 "Segoe UI", system-ui, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 22px 16px 60px; }
+  h1 { margin: 0; font-size: 26px; } .sub { color: var(--muted); margin: 4px 0 18px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card h2 { margin: 0 0 8px; font-size: 15px; color: var(--muted); text-transform: uppercase; letter-spacing: .8px; }
+  label { display: block; margin: 6px 0; }
+  .opt { display: flex; gap: 10px; align-items: flex-start; padding: 8px 10px; border: 1px solid var(--line); border-radius: 9px; margin: 6px 0; cursor: pointer; }
+  .opt:has(input:checked) { border-color: var(--acc); background: rgba(56,232,255,0.06); }
+  .opt small { color: var(--muted); display: block; }
+  .dist { border: 1px solid var(--line); border-radius: 9px; padding: 8px 10px; margin: 8px 0; }
+  .dist:has(> label input:checked) { border-color: var(--bad); background: rgba(255,77,94,0.06); }
+  .row { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 4px; color: var(--muted); font-size: 13.5px; }
+  .row input { width: 84px; }
+  input[type=number], input[type=text] { background: #0a1222; color: var(--text); border: 1px solid #2a3a5e; border-radius: 6px; padding: 4px 6px; font: inherit; font-size: 13.5px; }
+  button { background: #1d3a6b; color: var(--text); border: 1px solid #3a74c4; border-radius: 9px; padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+  button:disabled { opacity: .5; cursor: wait; }
+  button.big { font-size: 17px; padding: 12px 26px; background: #1f6f4a; border-color: #39d98a; }
+  table { width: 100%; border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+  th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 500; font-size: 13px; }
+  .ok { color: var(--ok); } .bad { color: var(--bad); }
+  .steps li { margin: 3px 0; } code { color: var(--acc); }
+  #status { margin-left: 12px; color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>UAV-X Lab</h1>
+  <div class="sub">Runs your team's comms code (ETX router, ARQ retries, relay chain) in ns-3 on this PC. Choose a scenario, switch on disturbances, press <b>Run</b>, then watch it live with charts or in NetAnim.</div>
+  <div class="card" style="margin-bottom:14px;border-color:#ff6b7a"><b>Gazebo SITL + ns-3, live:</b> fly the real ArduPilot drones in Gazebo with ns-3 as their radio and watch the drones, the ns-3 links and the PoIs update in real time.
+    <button style="margin-left:10px" onclick="window.open('/live.html','_blank')">Open the live view</button></div>
+
+  <div class="grid">
+    <div class="card">
+      <h2>1 · Scenario</h2>
+      <label class="opt"><input type="radio" name="scenario" value="monitor" checked><span><b>Disturbance monitor</b> (10 min, best for demos)<small>14 UAVs hovering: GCS on the left, surveyor U14 on the right, two relay lanes between them (lane A U1–U6 straight and short, lane B U7–U13 one hop longer). A report every 10 s.</small></span></label>
+      <label class="opt"><input type="radio" name="scenario" value="chain"><span><b>gc1 mission, relay chain</b> (26 min)<small>1 surveyor visits 10 PoIs; 13 relays stretch a chain to each one.</small></span></label>
+      <label class="opt"><input type="radio" name="scenario" value="assign"><span><b>gc1 mission, your concept</b> (26 min)<small>7 surveyors get PoIs first, then one relay per PoI.</small></span></label>
+      <h2 style="margin-top:14px">2 · Routing protocol</h2>
+      <label class="opt"><input type="radio" name="routing" value="etx" checked><span><b>ETX distance-vector</b> (your team's routing.py)<small>Picks the route with the fewest expected transmissions, measured from the 1 Hz beacons.</small></span></label>
+      <label class="opt"><input type="radio" name="routing" value="hop"><span><b>Min-hop distance-vector</b><small>Picks the route with the fewest hops, which is how AODV, OLSR and DSDV choose. Same code otherwise.</small></span></label>
+      <label style="margin-top:8px"><input type="checkbox" id="compare" checked> Also run the other routing protocol with the same disturbances, so you can compare</label>
+      <label>Seed (changes the radio randomness): <input type="number" id="seed" value="1" min="1" max="1000"></label>
+      <h2 style="margin-top:14px">Fleet and mission</h2>
+      <div class="row" style="font-size:14px">
+        <span>UAVs <input type="number" id="nUav" value="14" min="2" max="30"></span>
+        <span>surveyors (your concept) <input type="number" id="nSurveyors" value="7" min="1" max="29"></span>
+        <span>R_COMM (m) <input type="number" id="rComm" value="100" min="30" max="300"></span>
+        <span>extra PoIs besides T10 <input type="number" id="nTargets" value="9" min="0" max="30"></span>
+        <span>speed (m/s) <input type="number" id="speed" value="10" min="2" max="25"></span>
+        <span>mission time (s) <input type="number" id="missionTime" value="2600" min="120" max="3000"></span>
+      </div>
+      <div style="color:var(--muted);font-size:12.5px">UAV count, surveyors, PoIs, speed and mission time apply to the gc1 missions; R_COMM applies to all. The monitor keeps its fixed 14-UAV two-lane layout.</div>
+    </div>
+
+    <div class="card">
+      <h2>3 · Disturbances (from my side, switch on any)</h2>
+      <div class="dist"><label><input type="checkbox" id="kill" checked> <b>A UAV dies</b> (radio and airframe gone for good)</label>
+        <div class="row">UAV <input type="number" id="killUav" value="2" min="1" max="14"> at <input type="number" id="killTime" value="300"> s</div></div>
+      <div class="dist"><label><input type="checkbox" id="jam" checked> <b>Interference zone</b> (frames received inside get bit errors)</label>
+        <div class="row">centre x <input type="number" id="jamX" value="-317"> y <input type="number" id="jamY" value="0"> radius <input type="number" id="jamR" value="70"> m</div>
+        <div class="row">from <input type="number" id="jamStart" value="150"> to <input type="number" id="jamEnd" value="250"> s, bit error rate <input type="text" id="jamBer" value="3e-4"></div></div>
+      <div class="dist"><label><input type="checkbox" id="outage" checked> <b>Radio outage</b> of one UAV (comes back later)</label>
+        <div class="row">UAV <input type="number" id="outageUav" value="10" min="1" max="14"> from <input type="number" id="outageStart" value="400"> s for <input type="number" id="outageDur" value="30"> s</div></div>
+      <div class="dist"><label><input type="checkbox" id="ber" checked> <b>Bit errors on every link</b> (noisy channel)</label>
+        <div class="row">rate <input type="text" id="berRate" value="1e-4"> from <input type="number" id="berStart" value="480"> to <input type="number" id="berEnd" value="560"> s</div></div>
+      <div style="color:var(--muted);font-size:13px">Tip: the defaults fit the monitor (the interference sits on lane A between U3 and U4). For the gc1 missions, times up to 2600 s work (45-min GC1: PoIs appear until 1800 s, work stops at 2600 s); the relay chain's middle is near x = -60, y = 230.</div>
+    </div>
+  </div>
+
+  <div style="margin:18px 0"><button class="big" id="run">Run in ns-3</button><span id="status"></span></div>
+
+  <div class="card" id="results" style="display:none">
+    <h2>4 · Results (numbers straight from the ns-3 run)</h2>
+    <table id="rtab"></table>
+    <ol class="steps" style="margin-top:12px">
+      <li><b>Watch live + charts</b> opens the moving map with four live charts underneath (report delay, status delivery, ETX cost per UAV, retries). Disturbances show as red/purple bands on the charts and a red circle on the map.</li>
+      <li><b>Open in NetAnim</b> opens the same run in ns-3's NetAnim. Press ▶ to play; the left toolbar zooms; the <i>Stats</i> tab has per-UAV counters.</li>
+      <li>To record: in the live page press F11, R (restart), H (hide controls), then Win+Alt+R.</li>
+    </ol>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const DEF = { monitor: { jamX: -317, jamY: 0, killUav: 2, killTime: 300, jamStart: 150, jamEnd: 250, outageUav: 10, outageStart: 400, berStart: 480, berEnd: 560 },
+  chain: { jamX: -60, jamY: 230, killUav: 7, killTime: 400, jamStart: 300, jamEnd: 700, outageUav: 9, outageStart: 900, berStart: 1000, berEnd: 1200 },
+  assign: { jamX: -480, jamY: 60, killUav: 3, killTime: 400, jamStart: 300, jamEnd: 700, outageUav: 5, outageStart: 900, berStart: 1000, berEnd: 1200 } };
+document.querySelectorAll('input[name=scenario]').forEach(r => r.onchange = () => { const d = DEF[r.value]; for (const k in d) $(k).value = d[k]; });
+const val = id => $(id).type === 'checkbox' ? $(id).checked : $(id).value;
+const FIELDS = ['nUav', 'nSurveyors', 'rComm', 'nTargets', 'speed', 'missionTime', 'seed', 'compare', 'kill', 'killUav', 'killTime', 'jam', 'jamX', 'jamY', 'jamR', 'jamStart', 'jamEnd', 'jamBer', 'outage', 'outageUav', 'outageStart', 'outageDur', 'ber', 'berRate', 'berStart', 'berEnd'];
+const pct = v => v === '' || v == null || isNaN(+v) ? '-' : (100 * +v).toFixed(1) + '%';
+const sec = v => v === '' || v == null || isNaN(+v) ? '-' : +v < 1 ? (1000 * +v).toFixed(0) + ' ms' : (+v).toFixed(1) + ' s';
+$('run').onclick = async () => {
+  const q = { scenario: document.querySelector('input[name=scenario]:checked').value, routing: document.querySelector('input[name=routing]:checked').value };
+  for (const f of FIELDS) q[f] = val(f);
+  $('run').disabled = true; let t = 0; const iv = setInterval(() => $('status').textContent = `ns-3 is simulating… ${++t} s (the 26 min missions take about 20-40 s per run)`, 1000);
+  try {
+    const r = await (await fetch('/run', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(q) })).json();
+    clearInterval(iv);
+    if (!r.ok) { $('status').innerHTML = '<span class="bad">Run failed:</span> ' + (r.runs || []).map(x => x.error || '').join(' '); }
+    else { $('status').textContent = 'Done.'; show(r.runs); }
+  } catch (e) { clearInterval(iv); $('status').textContent = 'Error: ' + e; }
+  $('run').disabled = false;
+};
+function show(runs) {
+  $('results').style.display = 'block';
+  let h = '<tr><th>Routing</th><th>Reports within 10 s</th><th>Median delay</th><th>Worst delay</th><th>Status delivery</th><th>Retries</th><th>Route changes</th><th>Recovery after UAV dies</th><th></th></tr>';
+  for (const x of runs) {
+    const s = x.summary, ok = +s.within_10s, n = +s.detected;
+    h += `<tr><td><b>${x.routing === 'hop' ? 'Min-hop (AODV/OLSR/DSDV style)' : 'ETX (team stack)'}</b></td>
+      <td class="${ok === n ? 'ok' : 'bad'}">${ok}/${n}</td><td>${sec(s.report_lat_median_s)}</td><td>${sec(s.report_lat_max_s)}</td>
+      <td>${pct(s.ustatus_pdr)}</td><td>${s.retx}</td><td>${s.route_changes}</td><td>${sec(s.recovery_s)}</td>
+      <td style="white-space:nowrap"><button onclick="window.open('${x.player}','_blank')">Watch live + charts</button>
+      <button onclick="na('${x.id}')">Open in NetAnim</button></td></tr>`;
+  }
+  $('rtab').innerHTML = h;
+}
+async function na(id) { const r = await (await fetch('/netanim', { method: 'POST', body: JSON.stringify({ id }) })).json(); $('status').textContent = r.ok ? 'NetAnim is opening (it takes a few seconds)…' : r.error; }
+</script>
+</body>
+</html>

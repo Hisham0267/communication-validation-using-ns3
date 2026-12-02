@@ -1,6 +1,6 @@
 services:
   sim:
-    image: uavx-stage2:local
+    image: uavx-ns3-validation:local
     platform: linux/amd64
     build:
       context: .

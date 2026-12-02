@@ -1,3 +1,31 @@
+# ---- Stage 1: ns-3.44 with the UAV-X ns-3 programs (uavx-bridge, uavx-stack) ----------------
+# Built on the same Ubuntu 22.04 as the simulator image so the binaries run there unchanged.
+FROM ubuntu:22.04 AS ns3
+ARG DEBIAN_FRONTEND=noninteractive
+ARG BUILD_JOBS=4
+ARG NS3_VERSION=3.44
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      g++ cmake ninja-build python3 ca-certificates curl && rm -rf /var/lib/apt/lists/*
+# GitLab mirror of the ns-3 release (nsnam.org is often slow or blocked from CI networks).
+RUN mkdir -p /opt && cd /opt && \
+    curl -fsSL "https://gitlab.com/nsnam/ns-3-dev/-/archive/ns-${NS3_VERSION}/ns-3-dev-ns-${NS3_VERSION}.tar.gz" | tar xz && \
+    mv "ns-3-dev-ns-${NS3_VERSION}" "/opt/ns-${NS3_VERSION}"
+WORKDIR /opt/ns-${NS3_VERSION}
+RUN ./ns3 configure -d optimized -G Ninja \
+      --enable-modules="core;network;internet;mobility;propagation;wifi;netanim;applications" \
+      --disable-tests --disable-examples --disable-python -- -DNS3_NATIVE_OPTIMIZATIONS=OFF && \
+    ./ns3 build -j"${BUILD_JOBS}"
+COPY ns3/bridge/uavx-bridge.cc scratch/uavx-bridge/uavx-bridge.cc
+COPY ns3/stack/ scratch/uavx-stack/
+# Portable build (no -march=native) names the programs ns3.44-<name>; the run scripts use the
+# "-optimized" names of a laptop build, so link those too.
+RUN ./ns3 build -j"${BUILD_JOBS}" uavx-bridge uavx-stack && \
+    for p in uavx-bridge uavx-stack; do d=build/scratch/$p; \
+      [ -x "$d/ns${NS3_VERSION}-$p-optimized" ] || ln -s "ns${NS3_VERSION}-$p" "$d/ns${NS3_VERSION}-$p-optimized"; \
+      test -x "$d/ns${NS3_VERSION}-$p-optimized"; done && \
+    rm -rf cmake-cache/CMakeFiles .git
+
+# ---- Stage 2: ROS 2 Humble + Gazebo Harmonic + ArduPilot SITL + the UAV-X swarm (team image) ---
 FROM ros:humble-ros-base-jammy
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 ARG DEBIAN_FRONTEND=noninteractive
@@ -23,8 +51,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 USER uavx
 WORKDIR /home/uavx/ardu_ws
 RUN mkdir -p src && vcs import --recursive --input "$GZ_REPOS_URL" src
-# Upstream SITL prerequisites, including Python/Waf dependencies.
-RUN cd src/ardupilot && USER=uavx LOGNAME=uavx SKIP_AP_GRAPHIC_ENV=1 SKIP_AP_EXT_ENV=1 SKIP_AP_COV_ENV=1 SKIP_AP_ARM_ENV=1 \
+# Upstream SITL prerequisites, including Python/Waf dependencies (SITL only: no STM32 firmware toolchain).
+RUN cd src/ardupilot && USER=uavx LOGNAME=uavx SKIP_AP_GRAPHIC_ENV=1 SKIP_AP_EXT_ENV=1 SKIP_AP_COV_ENV=1 SKIP_AP_ARM_ENV=1 DO_AP_STM_ENV=0 \
     bash Tools/environment_install/install-prereqs-ubuntu.sh -y
 RUN python3 -m pip install --user MAVProxy pymavlink
 RUN git clone --recurse-submodules --branch "$DDS_GEN_REF" https://github.com/ArduPilot/Micro-XRCE-DDS-Gen.git "$HOME/Micro-XRCE-DDS-Gen" && \
@@ -44,6 +72,13 @@ COPY --chown=uavx:uavx docker/entrypoint.sh /home/uavx/entrypoint.sh
 RUN CMAKE_BUILD_PARALLEL_LEVEL="$BUILD_JOBS" MAKEFLAGS="-j$BUILD_JOBS" bash ros2/setup_ws.sh && \
     mkdir -p "$HOME/uavx_runs" && \
     printf '%s\n' 'source "$HOME/ardu_ws/env.sh"' 'source "$HOME/uavx_ws/install/setup.bash"' >> "$HOME/.bashrc"
+# ns-3 radio: the bridge run_level.sh starts beside every run, and uavx-stack for the post-run replay.
+COPY --from=ns3 --chown=uavx:uavx /opt/ns-3.44 /opt/ns-3.44
+COPY --chown=uavx:uavx ns3/ ./ns3/
+COPY --chown=uavx:uavx validation/ ./validation/
+ENV NS3_DIR=/opt/ns-3.44 UAVX_HOME=/home/uavx/uavx_runs/ns3 UAVX_RUNS=/home/uavx/uavx_runs \
+    UAVX_RADIO_BACKEND=ns3 UAVX_NS3_VIEW=0 UAVX_NS3_NETANIM=0
+RUN mkdir -p "$UAVX_HOME" && test -x /opt/ns-3.44/build/scratch/uavx-bridge/ns3.44-uavx-bridge-optimized
 USER root
 RUN rm -f /etc/sudoers.d/uavx && rm -rf /var/lib/apt/lists/*
 USER uavx

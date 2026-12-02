@@ -13,17 +13,15 @@ replaceable without touching the swarm.
                       equations and its numbers with the Stage 1 Python simulator, so a
                       result here and a result there rest on one set of assumptions.
 
-    Ns3Backend        the seam. ns-3 is not a dependency of this stack and is not in the
-                      submitted image; this class documents exactly what an ns-3 (or
-                      OMNeT++, or measured-trace) backend has to provide and fails with a
-                      clear message if selected without one, rather than silently falling
-                      back to the internal model and reporting numbers that did not come
-                      from where the run claims they did.
+    Ns3Backend        ns-3 answers each link query through the uavx-bridge ns-3 program
+                      (802.11a PHY error model, log-distance + hard R_COMM range). Fails at
+                      start-up with a clear message if the bridge is not running, rather
+                      than silently falling back to the internal model.
 
 Select one from a scenario:
 
     radio_backend: internal          # the default
-    radio_backend: ns3               # needs UAVX_NS3_ENDPOINT and a running ns-3 bridge
+    radio_backend: ns3               # needs a running ns-3 uavx-bridge (UAVX_NS3_ENDPOINT, default 127.0.0.1:5577)
 
 A backend sees node ids and ground-truth positions, which is all an external simulator
 needs to build its own topology every update interval.
@@ -88,42 +86,86 @@ class InternalBackend(ChannelBackend):
 
 
 class Ns3Backend(ChannelBackend):
-    """Seam for an external packet-level simulator. Not wired up, and deliberately so.
+    """ns-3 as the channel: a running `uavx-bridge` ns-3 program answers every link query.
 
-    What an implementation has to do, in this order:
+    Every `update_interval_s` radio_net asks for each link with Gazebo ground-truth positions.
+    This class forwards the question over a local TCP socket to the ns-3 bridge
+    (ns-3.44 scratch/uavx-bridge), which computes it with ns-3's own models:
 
-      1. Build the topology once per `update_interval_s`: push every node's ground-truth
-         position (this stack already has it, from Gazebo) into the external simulator's
-         mobility model. Node ids here are strings ("gcs", "uav1"); map them to the
-         simulator's own node container once, at construction.
-      2. Ask the simulator for the per-link quality it predicts - PDR (or frame error
-         rate), SNR and delay - and return it as a LinkQuality. radio_net keeps doing the
-         per-frame draw, the ARQ and the logging, so nothing else in the stack changes.
-      3. Keep the organisers' hard constraint: no link at all beyond `max_range_m` (Q13).
-         An external model with a longer tail would quietly break the constraint the run is
-         scored against.
+      path loss      LogDistancePropagationLossModel with radio.yaml's exponent and reference
+                     loss, on the same R_COMM-scaled distance as the internal model
+      hard range     no link at all beyond max_range_m (R_COMM, Q13)
+      frame success  NistErrorRateModel, 802.11a OFDM 6 Mbit/s, over frame_bits
+      delay          the frame's 802.11a airtime times the expected number of tries
 
-    The practical route is a small ns-3 program with the WiFi or LrWpan model and a socket
-    or shared-memory bridge, started beside the other nodes and addressed through
-    UAVX_NS3_ENDPOINT. Keeping it out of the submitted image is a choice about what has to
-    be reproducible on the evaluators' hardware; the seam is here so that choice can be
-    revisited without rewriting the radio.
+    The map's obstacle and canopy attenuation is computed here (the same WorldMap the internal
+    backend uses) and passed to ns-3 as extra loss, so trees and buildings still shadow links.
+    radio_net keeps the smoothing, hysteresis, per-frame draw, impairments and logging.
+
+    Start the bridge first, then select it in a scenario (`radio_backend: ns3`). The endpoint is
+    UAVX_NS3_ENDPOINT (default 127.0.0.1:5577). If the bridge is not running this fails at start-up
+    instead of falling back, so a run never reports numbers from a channel it did not use.
     """
 
     name = "ns3"
 
     def __init__(self, params: RadioParams, world_map=None, rng=None, endpoint: str | None = None):
         super().__init__(params, world_map, rng)
-        self.endpoint = endpoint or os.environ.get("UAVX_NS3_ENDPOINT", "")
-        raise RuntimeError(
-            "radio_backend 'ns3' is a documented seam, not a working backend: this stack ships "
-            "the validated internal channel model instead (see radio_backend.py for what an ns-3 "
-            "implementation has to provide). Use radio_backend: internal, or implement "
-            "Ns3Backend.evaluate against a running ns-3 bridge.")
+        import socket
+        self.endpoint = endpoint or os.environ.get("UAVX_NS3_ENDPOINT", "") or "127.0.0.1:5577"
+        host, _, port = self.endpoint.rpartition(":")
+        try:
+            self.sock = socket.create_connection((host or "127.0.0.1", int(port)), timeout=5.0)
+        except OSError as e:
+            raise RuntimeError(
+                f"radio_backend 'ns3': no ns-3 bridge at {self.endpoint} ({e}). Start it first: "
+                "./ns3 run \"uavx-bridge --port=5577\" in the ns-3.44 folder, or use radio_backend: internal.") from e
+        self.sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
+        self.fh = self.sock.makefile("rw", encoding="ascii", newline="\n")
+        p = params
+        self._ask(f"P {p.tx_power_dbm} {p.uav_antenna_gain_dbi} {p.gcs_antenna_gain_dbi} {p.path_loss_ref_db} "
+                  f"{p.path_loss_exponent} {p.noise_floor_dbm} {p.max_range_m} {p.reference_range_m} {p.frame_bits}")
+        self.queries = 0
+
+    def _ask(self, line: str) -> str:
+        self.fh.write(line + "\n")
+        self.fh.flush()
+        reply = self.fh.readline().strip()
+        if not reply or reply == "ERR":
+            raise RuntimeError(f"ns-3 bridge at {self.endpoint} did not answer {line.split()[0]!r}")
+        return reply
 
     def evaluate(self, a: str, b: str, pos_a, pos_b, gcs_link: bool,
-                 extra_loss_db: float = 0.0, t: float = 0.0) -> LinkQuality:   # pragma: no cover
-        raise NotImplementedError
+                 extra_loss_db: float = 0.0, t: float = 0.0,
+                 survive: float = 1.0, impairment: str = "") -> LinkQuality:
+        label = ""
+        extra = float(extra_loss_db)
+        if self.map is not None:
+            blocked = self.map.los_loss_db(pos_a, pos_b)
+            if blocked > 0.0:
+                extra += blocked
+                label = "obstructed"
+        ax, ay, az = (float(v) for v in tuple(pos_a)[:3])
+        bx, by, bz = (float(v) for v in tuple(pos_b)[:3])
+        # survive / impairment only tell ns-3 what the console disturbances do to this link (for its
+        # live view, logs and replay); the reply is the channel alone, as from the internal backend.
+        tag = (impairment or label or "-").replace(" ", "_")
+        reply = self._ask(f"E {t:.3f} {a} {ax:.2f} {ay:.2f} {az:.2f} {b} {bx:.2f} {by:.2f} {bz:.2f} "
+                          f"{int(bool(gcs_link))} {extra:.3f} {float(survive):.4f} {tag}")
+        pdr, snr, lat, dist = (float(v) for v in reply.split())
+        self.queries += 1
+        return LinkQuality(pdr=pdr, snr_db=snr, latency_ms=lat, distance_m=dist, extra_loss_db=extra, label=label)
+
+    def disturbances(self, t: float, state: dict) -> None:
+        """Tell ns-3 which disturbances are in force (outages, failed UAVs, packet loss, BER, jamming)."""
+        import json
+        self._ask(f"D {t:.3f} " + json.dumps(state, separators=(",", ":")))
+
+    def info(self) -> dict:
+        out = super().info()
+        out.update({"endpoint": self.endpoint, "queries": self.queries,
+                    "models": "ns-3 LogDistance + Range, NistErrorRateModel 802.11a 6 Mbit/s"})
+        return out
 
 
 BACKENDS = {"internal": InternalBackend, "ns3": Ns3Backend}
