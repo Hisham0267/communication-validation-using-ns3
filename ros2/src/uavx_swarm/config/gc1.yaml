@@ -1,0 +1,223 @@
+# GRAND CHALLENGE 1 - 1 km forest search variant
+#
+#   bash ros2/run_level.sh gc1 [--gui] [--seed N] [--realtime] [--r-comm 100]
+#   control panel: http://localhost:8089
+#
+# --realtime runs the 4 ms / 125 Hz practice physics with the light scenery below (one
+# grass tile, a thinned forest, no rangefinder render pass) for 14 aircraft on one GPU.
+#
+# This variant expands the organisers' 500 m square forest. Q6 describes the original area.
+#
+#   search area ................ 1000 m x 1000 m (x and y -500..500, centred on the origin)
+#   GCS ........................ (-615, 0), on the 30 x 42 m apron x -630..-600, y -21..21
+#   geofence ................... forest + the 100 m corridor + the GCS apron (organisers,
+#                                30 Nov 2026), 100 m ceiling
+#   endurance .................. 20 minutes, and the planner adapts if it changes (Q7, Q8)
+#   speed ...................... 10 m/s recommended                         (Q12)
+#   inter-UAV radio range ...... R_COMM = 100 m, hard; a parameter the evaluators change
+#                                (config/radio.yaml max_range_m or --r-comm)  (Q13)
+#   PoI report to the GCS ...... 10 s from detection                        (Q23)
+#   sensors .................... GPS + camera, both mandatory               (Q14)
+#   altitude, FOV, fleet size .. the team's call, to be justified          (Q10, Q17, Q18)
+#   PoIs ....................... appear at their own times during the run   (Q19, Q20)
+#   disturbances ............... UAV failures and comms degradation, injected live from the
+#                                control console only                       (Q31-Q35)
+#
+# T10 sits at the northeast limit of the 15 m PoI inset, 1202 m from the GCS.
+# The planned live link uses 13 relays and one surveyor at R_COMM 100 m. Survey height
+# is 35 m and the relay stations are at 60 m.
+level: 5
+name: gc1_forest_search
+description: >
+  Fourteen UAVs establish a live connection to the northeast PoI, then search the
+  1000 m x 1000 m forest within the available relay coverage. The evaluator can inject
+  disturbances from the control console.
+map: forest_rescue
+world: uavx_forest
+seed: random
+duration_s: 2700             # 45 min: PoIs appear until 30 min (1800 s), work stops at
+                             # gcs_logic.mission_time_s (2500 s), the rest is for landing
+panel_port: 8089
+radio_backend: internal
+
+# The organisers' ground station sits at (-615, 0), the apron centre (organisers, 30 Nov
+# 2026). Its radio node is there, 10 m up; the map's gcs.antenna_m says the same.
+gcs:
+  id: gcs
+  position_m: [-615.0, 0.0, 10.0]
+
+# Rendering load for 14 cameras on one GPU (applied by the launch file and by every node
+# through WorldMap.for_scenario, so the planner, radio and referee see the same forest):
+scenery:
+  max_trees: 300             # of the organisers' 726, kept evenly spread (farthest-point)
+  single_grass_tile: true    # one textured ground tile instead of 1156
+  merge_posts: true          # the 101 boundary posts as one mesh
+  simple_trees: true         # trees as three merged low-poly meshes, not 2 DAE meshes each
+
+# Per-aircraft sensors. The survey camera is the PoI sensor (Q14); the flat ground makes
+# the downward rangefinder redundant with the autopilot altitude, and dropping it removes
+# a GPU render pass per aircraft (poi_detector falls back to the EKF height).
+sensors:
+  camera_rate_hz: 4
+  camera_far_m: 150
+  rangefinder: false
+
+# Q12: 10 m/s is recommended rather than fixed, so the speed lives with the scenario and
+# the earlier levels keep the 5 m/s they are scored against.
+ap_params:
+  WP_SPD: 10
+  WP_SPD_UP: 3.0
+  WP_SPD_DN: 2.0
+  WP_ACC: 3.0
+  LOIT_SPEED_MS: 10
+  RTL_SPEED_MS: 10
+  FENCE_RADIUS: 1400         # backstop circle from each home pad (far corner 1231 m); the
+                             # L-shaped mission fence itself is enforced by the planner,
+                             # the companions and the referee (map geofence boxes)
+
+# Fourteen of the apron pads. The GCS assigns the relay and survey roles at run time.
+uavs:
+  - {id: uav1, pad_m: [-606.0, -15.0], cruise_alt_m: 30.0, color: [0.10, 0.60, 1.00]}
+  - {id: uav2, pad_m: [-606.0, -9.0],  cruise_alt_m: 34.0, color: [1.00, 0.55, 0.00]}
+  - {id: uav3, pad_m: [-606.0, -3.0],  cruise_alt_m: 38.0, color: [0.20, 0.80, 0.30]}
+  - {id: uav4, pad_m: [-606.0, 3.0],   cruise_alt_m: 42.0, color: [0.85, 0.30, 0.85]}
+  - {id: uav5, pad_m: [-606.0, 9.0],   cruise_alt_m: 46.0, color: [0.95, 0.85, 0.20]}
+  - {id: uav6, pad_m: [-606.0, 15.0],  cruise_alt_m: 50.0, color: [0.20, 0.75, 0.85]}
+  - {id: uav7, pad_m: [-612.0, -15.0], cruise_alt_m: 54.0, color: [0.92, 0.25, 0.30]}
+  - {id: uav8, pad_m: [-612.0, -9.0],  cruise_alt_m: 58.0, color: [0.40, 0.80, 0.70]}
+  - {id: uav9, pad_m: [-612.0, -3.0],  cruise_alt_m: 62.0, color: [0.30, 0.40, 0.95]}
+  - {id: uav10, pad_m: [-612.0, 3.0],  cruise_alt_m: 66.0, color: [0.80, 0.68, 0.35]}
+  - {id: uav11, pad_m: [-612.0, 9.0],  cruise_alt_m: 70.0, color: [0.65, 0.30, 0.45]}
+  - {id: uav12, pad_m: [-612.0, 15.0], cruise_alt_m: 74.0, color: [0.44, 0.72, 0.28]}
+  - {id: uav13, pad_m: [-618.0, -15.0], cruise_alt_m: 78.0, color: [0.43, 0.61, 0.94]}
+  - {id: uav14, pad_m: [-618.0, -9.0],  cruise_alt_m: 82.0, color: [0.84, 0.62, 0.81]}
+
+components: [companion, poi_detector, radio_net, gcs, scenario_manager, control_panel, pov_viewer, mission_monitor]
+
+mission:
+  mode: gcs
+
+companion:
+  survey_s: 20.0
+  cruise_speed_mps: 10.0
+  obstacle_clearance_m: 8.0
+  separation_m: 25.0
+  sweep_overlap: 0.3
+  battery:
+    endurance_min: 20.0        # Q7; Q8: change this one number and every decision adapts
+    critical_pct: 20.0
+    reserve_pct: 8.0
+  recharge:                    # Q7 against Q19: a 20 min aircraft, PoIs appearing for longer
+    enabled: true
+    pad_s: 30.0                # every charge on the pad takes 30 s and fills the pack
+    park_below_pct: 100.0      # every landing on the pad charges: no aircraft waits half empty
+    max_cycles: 8
+
+routing:                       # ETX distance-vector (routing.py)
+  window_s: 5.0
+  hysteresis: 0.15
+  min_link_pdr: 0.7
+  weak_link_penalty: 10.0
+  max_hops: 14                 # 13 relay forwards + the final link to the GCS
+
+relay:                         # relay anchor geometry (relay_plan.py)
+  max_chain: 14                # planning limit for the larger map; max_relays caps the fleet assignment
+  relay_alt_m: 60.0
+  min_planned_pdr: 0.85
+  spacing_safety: 0.9
+  min_battery_pct: 35.0
+
+gcs_logic:
+  speed_mps: 10.0
+  coverage: false              # no sector sweeps: every flight serves a PoI (sweeps flew empty lanes)
+  sectors: 9                   # 3 x 3 grid, sized for the 20-minute battery and return reserve
+  survey_alt_m: 35.0
+  sweep_overlap: 0.3
+  max_relays: 13
+  parallel_jobs: 2
+  idle_hold_s: 10.0            # an aircraft without a job goes home to charge, it does not hover
+  topup_below_pct: 95.0        # an aircraft on its pad below this charges before its next job
+  gather_after_s: 480.0        # a job needing more than half the fleet (T10) waited this long:
+                               # start no other job until the fleet is home, charged and can fly it
+  caterpillar_relays: 8        # chains this long leave the apron farthest station first
+  max_leg_m: 80.0              # longer guarded legs: fewer stops over 1 km of forest
+  low_battery_pct: 55.0        # below this: no surveys, only relay stations nearest the GCS
+  takeoff_lanes: false         # safer: one exit lane (two lanes cut launch time but closed to 18.7 m)
+  chain_hold_s: 0.0            # safer: chains fold home; no mid-chain relay swaps
+  final_reserve: 0             # off: with the last PoI at 30 min the pads need no hold
+  final_reserve_lead_s: 300.0  # (only used when final_reserve > 0)
+  match_radius_m: 25.0
+  fail_timeout_s: 8.0
+  lost_timeout_s: 45.0        # leave time for a temporary console outage to clear
+  min_battery_pct: 30.0
+  poi_window_s: 1800.0        # the last PoI appears at 30 min
+  mission_time_s: 2600.0      # work stops; a job only starts if it can also land by 2680 s
+  replan_interval_s: 1.0
+  time_check: true            # a PoI whose job (launch, chain, survey, fold, land) cannot finish
+                              # before the end is marked NO_TIME and not flown; when every PoI is
+                              # done or NO_TIME after the last scheduled one, the fleet lands
+
+# Emergency PoIs dropped from the control console (any time, any number). Without a position
+# the site is drawn inside the search area, clear of trees, like the scheduled targets.
+emergency:
+  priority: 5
+  survey_s: 20.0
+  inset_m: 15.0
+  min_tree_m: 6.0
+  min_separation_m: 15.0
+  max_per_request: 20
+
+# The fixed PoI is at (+485 east, +485 north) in world ENU metres. The surveyor
+# starts from the approximate field report and finds the true position by camera.
+pois:
+  - id: T10
+    pos_m: [485.0, 485.0]
+    reported_m: [481.0, 481.0]
+    appear_s: 0.0
+    priority: 4
+    survey_s: 20.0
+
+# Nine more sites are generated from the run seed. Two appear alongside T10.
+targets:
+  count: 9
+  at_start: 2
+  appear_window_s: [30.0, 1800.0]
+  last_at_s: 1800.0            # the last PoI appears at exactly 30 min ...
+  last_near_gcs: true          # ... at the generated site nearest the GCS
+  late_near_gcs: true          # later reports come from sites nearer the GCS
+  min_separation_m: 15.0
+  min_tree_m: 6.0
+  priority: [1, 3]
+  survey_s: 20.0
+  report_offset_m: [3.0, 8.0]
+  inset_m: 15.0
+  prefix: T
+
+# Q31-Q35: no disturbance is scheduled or drawn here, and the swarm has no code that makes
+# one. UAV kill, comms degradation (outage, loss, bit errors, jamming), battery and new
+# PoIs are injected live by the evaluator from the control console, http://localhost:8089.
+
+pass:
+  all_landed: true
+  allow_failure_of: injected
+  pad_error_m: 3.0
+  max_speed_mps: 11.0          # Q12: 10 m/s recommended, measured on Gazebo ground truth
+  max_alt_m: 100.0
+  min_separation_m: 20.0
+  endurance_respected: true    # Q7: nobody flies past its own endurance
+  comm_range_limit: true       # Q13: no link used beyond 100 m
+  coverage_fraction_min: 0.9   # Q48: the area really was surveyed
+  sectors_covered: all
+  pois_detected: all           # Q14: found by camera, not by knowing where they were
+  pois_completed: all
+  pois_out_of_time: declared   # a PoI the GCS declared NO_TIME (cannot finish and land before the
+                               # end with the time left) is reported, not failed. 'allowed' is the
+                               # stricter rule: only a PoI that could not fit even from the moment
+                               # it appeared. The strict done count is always printed beside it.
+  geolocation_error_m: 4.0
+  reports_at_gcs: all
+  connected_report_latency_s: 10.0  # Q23, measured end to end over the live mesh
+  multi_hop_reports_min: 1     # at least one report came home through another UAV
+  relays_on_station_min: 1
+  max_report_hops: 13         # the report log counts forwards only
+  disturbances_handled: if_any # every console injection handled; a clean run passes too
