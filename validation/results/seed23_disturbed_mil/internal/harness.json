@@ -1,0 +1,91 @@
+{
+  "harness": "model-in-the-loop (real uavx_swarm nodes, kinematic aircraft)",
+  "label": "internal_seed23_disturbed",
+  "package": "/home/user/work/ros2/src/uavx_swarm",
+  "git_head": "13e2c7bb9d565fab69a37ee94d8e77e78a2b8d9d",
+  "seed": 23,
+  "scenario": "gc1",
+  "fleet": 14,
+  "r_comm_m": 100.0,
+  "spare": false,
+  "creep": "pads",
+  "disturbances": [
+    {
+      "type": "uav_failure",
+      "target": "uav4",
+      "mission_t": 29.9
+    },
+    {
+      "type": "uav_failure",
+      "target": "uav5",
+      "mission_t": 163.6
+    },
+    {
+      "type": "ber",
+      "target": "uav1",
+      "ber": 0.211864,
+      "mission_t": 221.9
+    },
+    {
+      "type": "ber",
+      "target": "uav1",
+      "ber": 0.211864,
+      "mission_t": 222.8
+    },
+    {
+      "type": "packet_loss",
+      "target": "uav1",
+      "loss": 0.15,
+      "mission_t": 249.1
+    },
+    {
+      "type": "packet_loss",
+      "target": "uav1",
+      "loss": 0.15,
+      "mission_t": 252.0
+    },
+    {
+      "type": "packet_loss",
+      "target": "uav1",
+      "loss": 0.15,
+      "mission_t": 252.8
+    },
+    {
+      "type": "ber",
+      "target": "uav1",
+      "ber": 0,
+      "mission_t": 304.2
+    },
+    {
+      "type": "packet_loss",
+      "target": "uav1",
+      "loss": 0,
+      "mission_t": 304.5
+    },
+    {
+      "type": "new_poi",
+      "priority": 5,
+      "pos_m": [
+        -205.2,
+        -189.4
+      ],
+      "mission_t": 332.8
+    },
+    {
+      "type": "comm_outage",
+      "target": "uav11",
+      "duration_s": 10,
+      "mission_t": 522.5
+    }
+  ],
+  "sim_s": 2545.5,
+  "wall_s": 79.1,
+  "not_modelled": [
+    "rotor and attitude dynamics",
+    "EKF noise",
+    "wind",
+    "contact",
+    "camera imagery (truth footprint instead)",
+    "real-time factor"
+  ]
+}

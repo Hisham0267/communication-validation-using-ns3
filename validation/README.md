@@ -83,9 +83,27 @@ Checks that fail **with both radios** (swarm issues, unchanged by ns-3): 20 m in
 separation (12.5 m internal; ns-3 happened to pass with 23.9 m), area coverage ≥ 90 % (about 30 %),
 the sector sweep, and a few seconds of airborne route loss.
 
-### Seed 23 with the disturbance schedule
+### Seed 23 with the disturbance schedule, model-in-the-loop ([full table](results/seed23_disturbed_mil/comparison_mil.md))
 
-Running (results are added here when they finish).
+The 11 console injections from the reported seed-23 practice run, replayed at the same mission times:
+uav4 and uav5 fail, BER 0.21 and 15 % packet loss on uav1, an emergency PoI, and a 10 s outage on uav11.
+ns-3 is told about each one as it happens (679,076 link queries in this run).
+
+| | internal radio | ns-3 radio |
+|---|---|---|
+| mission end | all UAVs finished | all UAVs finished |
+| every disturbance handled | 11 / 11 | 11 / 11 |
+| tasks done (incl. emergency PoI) | 9 / 11, T1 + T10 out of time | 9 / 11, T1 + T10 out of time |
+| mission completion rate | 0.818 | 0.818 |
+| report latency mean / max | 0.07 s / 0.11 s | 0.07 s / 0.11 s |
+| every report that arrived was within 10 s | yes | yes (9 / 9) |
+| max hops of a report | 10 | 10 |
+| unicast delivery (ARQ) | 99.98 % | 99.98 % |
+| unexpected route loss (UAV-s) | 6.0 | 4.0 |
+
+**Verdict: OK.** ns-3 gives the same mission outcome under the disturbances. With two of the 14 aircraft
+lost, both radios run out of time for T1 and T10 (T10 needs the whole fleet as a relay chain). That is a
+fleet-size limit of the swarm, not a radio effect.
 
 ### Gazebo SITL
 
